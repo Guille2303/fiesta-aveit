@@ -39,27 +39,48 @@
   h1.setAttribute('aria-label', $('#g-t1').textContent + ' ' + $('#g-t2').textContent);
   var n1 = letras($('#g-t1'), 0); letras($('#g-t2'), n1 + 2);
 
-  // Cuenta regresiva hasta el 4 de diciembre de 2026
-  var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-  var dias = Math.round((new Date(2026, 11, 4) - hoy) / 864e5);
-  var cuenta = $('#cuenta'), num = $('#dias'), txt = $('#dias-txt');
-  if(dias >= 0){
+  // Cuenta regresiva hasta las 00:00 (hora de Argentina) del 4 de diciembre de 2026
+  var META = Date.UTC(2026, 11, 4, 3, 0, 0);
+  var cuenta = $('#cuenta');
+  function dos(n){ return n < 10 ? '0' + n : String(n); }
+  function partes(ms){
+    var s = Math.floor(ms / 1000);
+    return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+  }
+  function pintar(p){
+    $('#c-d').textContent = dos(p.d); $('#c-h').textContent = dos(p.h);
+    $('#c-m').textContent = dos(p.m); $('#c-s').textContent = dos(p.s);
+  }
+  function marcha(){
+    var resto = META - Date.now();
+    if(resto <= 0){ hoy(resto); return; }
+    pintar(partes(resto));
+    setTimeout(marcha, 1000 - (Date.now() % 1000));   // sigue el reloj, sin acumular atraso
+  }
+  function hoy(resto){
+    if(resto < -864e5){ cuenta.hidden = true; return; }
+    cuenta.textContent = '';
+    var p = document.createElement('p'); p.className = 'cuenta-hoy'; p.textContent = '¡Hoy es la fiesta!';
+    cuenta.appendChild(p);
+  }
+  var restoInicial = META - Date.now();
+  if(restoInicial <= -864e5){ cuenta.hidden = true; }
+  else if(restoInicial <= 0){ cuenta.hidden = false; hoy(restoInicial); }
+  else {
     cuenta.hidden = false;
-    if(dias === 0){ num.textContent = '¡Hoy!'; txt.textContent = 'es la fiesta'; }
+    if(reducir){ marcha(); }
     else {
-      txt.textContent = dias === 1 ? 'día para la fiesta' : 'días para la fiesta';
-      if(reducir){ num.textContent = dias; }
-      else {
-        var ini = null, dur = 1400, espera = 1900;
-        num.textContent = '0';
-        var paso = function(t){
-          if(ini === null) ini = t;
-          var p = Math.min(1, Math.max(0, (t - ini - espera) / dur));
-          num.textContent = Math.round(dias * (1 - Math.pow(1 - p, 3)));
-          if(p < 1) requestAnimationFrame(paso);
-        };
-        requestAnimationFrame(paso);
-      }
+      // Los números suben desde cero hasta el tiempo que falta y después siguen en vivo
+      pintar({ d: 0, h: 0, m: 0, s: 0 });
+      var ini = null, espera = 1900, dur = 1500;
+      var subir = function(t){
+        if(ini === null) ini = t;
+        var p = Math.min(1, Math.max(0, (t - ini - espera) / dur));
+        var f = 1 - Math.pow(1 - p, 3), r = partes(META - Date.now());
+        pintar({ d: Math.round(r.d * f), h: Math.round(r.h * f), m: Math.round(r.m * f), s: Math.round(r.s * f) });
+        if(p < 1) requestAnimationFrame(subir); else marcha();
+      };
+      requestAnimationFrame(subir);
     }
   }
 

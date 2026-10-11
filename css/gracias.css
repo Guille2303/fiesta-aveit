@@ -14,18 +14,21 @@
 .chispa:nth-child(5){bottom:16%;left:-22px;animation-delay:2s}
 .chispa:nth-child(6){top:8%;left:-12px;animation-delay:2.5s;width:6px;height:6px}
 
-.titulo{font-size:clamp(46px,13vw,88px);line-height:1;margin:18px 0 0;letter-spacing:-.01em;font-variant-ligatures:none}
-.titulo em{display:block;font-style:italic;color:var(--champagne)}
+.titulo{font-size:clamp(36px,11vw,84px);text-wrap:balance;line-height:1;margin:18px 0 0;letter-spacing:-.01em;font-variant-ligatures:none}
+.titulo em{font-style:italic;color:var(--champagne)}
 .titulo .l{display:inline-block;opacity:0;transform:translateY(.5em) rotate(5deg);animation:subir .8s cubic-bezier(.2,.9,.25,1) forwards;animation-delay:calc(var(--i) * 55ms + 450ms)}
 .titulo .esp{display:inline-block;width:.28em}
 
 .aparece{opacity:0;transform:translateY(14px);animation:subir .8s ease forwards}
 .d1{animation-delay:.3s}.d3{animation-delay:1.5s}.d4{animation-delay:1.8s}.d5{animation-delay:2.1s}.d6{animation-delay:2.3s}.d7{animation-delay:2.5s}
 
-.cuenta{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:34px 0 4px}
-.cuenta[hidden]{display:none}
-.cuenta b{font-family:var(--display);font-weight:400;font-size:clamp(72px,20vw,124px);line-height:1;color:var(--champagne);font-variant-numeric:tabular-nums lining-nums}
-.cuenta span{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--champagne)}
+.cuenta-wrap{width:100%;max-width:480px;margin:34px 0 4px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.cuenta-wrap[hidden]{display:none}
+.cuenta{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cuenta .u{border:1px solid rgba(220,195,145,.32);background:linear-gradient(180deg,rgba(220,195,145,.12),rgba(220,195,145,.03));padding:16px 4px 12px;text-align:center}
+.cuenta b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(34px,10.5vw,54px);line-height:1;color:var(--champagne);font-variant-numeric:tabular-nums lining-nums}
+.cuenta span{display:block;margin-top:8px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mist)}
+.cuenta-hoy{font-family:var(--display);font-size:clamp(30px,8vw,44px);color:var(--champagne)}
 
 .bloque{width:100%;max-width:560px;text-align:left;margin-top:36px}
 .bloque h2{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:6px 0 20px}
