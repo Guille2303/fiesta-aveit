@@ -325,17 +325,6 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
     </div>
   </section>
 
-  <section class="admin" id="admin" hidden aria-labelledby="t-admin">
-    <div class="sec-title"><span class="eyebrow">Organización</span><h2 id="t-admin">Inscripciones</h2></div>
-    <div class="bar">
-      <button type="button" class="btn-ghost" id="xlsx">Descargar Excel</button>
-      <span class="hint" id="count"></span>
-    </div>
-    <div class="tbl"><table>
-      <thead><tr><th>Nombre y apellido</th><th>Tipo</th><th>WhatsApp</th><th>Acompaña a</th><th>Grupo</th><th>Pagó</th><th>Alimentación</th><th>Entrada</th><th>Comprobante</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-  </section>
 
   <footer>AVEIT · UTN</footer>
   <canvas id="confetti" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
@@ -383,9 +372,7 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
   })();
   </script>
 </div>
-<div class="modal" id="modal" hidden><button type="button" class="btn-ghost x" id="mx">Cerrar</button><img id="modalImg" alt="Comprobante"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
   var $ = function(s, r){ return (r||document).querySelector(s); };
@@ -393,7 +380,6 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
   var f = $('#f');
   var guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
   var compData = '';
-  var dbRef = null, uid = null;
 
   function copyText(text, btn, label){
     var done = function(ok){ if(btn){ btn.textContent = ok ? 'Copiado' : 'Copiá manualmente'; setTimeout(function(){ btn.textContent = label; }, 2000); } };
@@ -542,89 +528,26 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
     done.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
+  var ENDPOINT = "PEGAR_URL_DEL_APPS_SCRIPT";
+  var KEY = 'aveit-inscripto';
   f.addEventListener('submit', async function(e){
     e.preventDefault();
     if(!validate()) return;
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'Enviando…';
     var data = collect(), saved = false, dup = false;
     try{
-      if(dbRef && uid){
-        var cur = await dbRef.doc('inscripciones/' + uid).get();
-        if(cur.exists){ dup = true; }
-        else {
-          await dbRef.doc('comprobantes/' + uid).set({ imagen: compData, enviado: data.enviado });
-          await dbRef.doc('inscripciones/' + uid).set(data);
-          saved = true;
-        }
+      if(/^https:/.test(ENDPOINT)){
+        var res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({}, data, { comprobante: compData })) });
+        var j = await res.json();
+        if(j.duplicate) dup = true; else if(j.ok) saved = true;
       }
     }catch(err){ saved = false; }
-    if(dup){ f.hidden = true; $('#ya').classList.add('on'); return; }
+    if(dup){ try{ localStorage.setItem(KEY,'1'); }catch(e){} f.hidden = true; $('#ya').classList.add('on'); return; }
+    if(saved){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
     showDone(data, saved);
   });
   $('#copySummary').addEventListener('click', function(){ copyText($('#summary').textContent, this, 'Copiar resumen'); });
 
-  // ---------- Registro, una sola respuesta y panel de organización ----------
-  function flatten(docs){
-    var out = [];
-    docs.forEach(function(s){
-      var d = s.data(); if(!d) return;
-      out.push({ id: s.id, nombre: d.nombre, tipo: 'Socio', whatsapp: '', acompana: '', grupo: d.grupo, pago: d.pago || 'Sí', comida: d.comida, entrada: d.entrada, fecha: d.enviado, comp: true });
-      (d.acompanantes || []).forEach(function(g){
-        out.push({ id: s.id, nombre: g.nombre, tipo: 'Acompañante', whatsapp: g.whatsapp, acompana: d.nombre, grupo: d.grupo, pago: 'No', comida: g.comida, entrada: '', fecha: d.enviado, comp: false });
-      });
-    });
-    return out;
-  }
-  function esc(t){ var x = document.createElement('div'); x.textContent = t == null ? '' : t; return x.innerHTML; }
-
-  async function initAdmin(db, user){
-    var can = false; try{ can = await user.canEdit(); }catch(e){}
-    if(!can) return;
-    $('#admin').hidden = false;
-    var rows = [];
-    db.collection('inscripciones').onSnapshot(function(snap){
-      rows = flatten(snap.docs);
-      var socios = rows.filter(function(r){ return r.tipo === 'Socio'; }).length;
-      $('#count').textContent = socios + ' socios · ' + (rows.length - socios) + ' acompañantes';
-      $('#rows').innerHTML = rows.map(function(r, i){
-        return '<tr><td>'+esc(r.nombre)+'</td><td>'+esc(r.tipo)+'</td><td class="num">'+esc(r.whatsapp)+'</td><td>'+esc(r.acompana)+'</td><td class="num">'+esc(r.grupo)+'</td><td>'+esc(r.pago)+'</td><td>'+esc(r.comida)+'</td><td>'+esc(r.entrada)+'</td><td>' +
-          (r.comp ? '<button type="button" class="linkbtn" data-c="'+esc(r.id)+'">Ver</button>' : '') + '</td></tr>';
-      }).join('');
-    }, function(){});
-    $('#rows').addEventListener('click', async function(e){
-      var b = e.target.closest('[data-c]'); if(!b) return;
-      try{ var s = await db.doc('comprobantes/' + b.dataset.c).get();
-        if(s.exists){ $('#modalImg').src = s.data().imagen; $('#modal').hidden = false; } }catch(err){}
-    });
-    $('#mx').addEventListener('click', function(){ $('#modal').hidden = true; });
-    $('#xlsx').addEventListener('click', async function(){
-      try{
-        var dl = await window.claude.use('downloads'); if(!dl || !window.XLSX) return;
-        var data = rows.map(function(r){ return {
-          'Nombre y apellido': r.nombre, 'Tipo': r.tipo, 'WhatsApp': r.whatsapp, 'Acompaña a': r.acompana,
-          'Grupo viajero': r.grupo, 'Estado del pago': r.pago, 'Restricción alimentaria': r.comida,
-          'Entrada': r.entrada, 'Fecha de inscripción': r.fecha ? new Date(r.fecha).toLocaleString('es-AR') : '' }; });
-        var ws = XLSX.utils.json_to_sheet(data);
-        ws['!cols'] = [28,14,16,26,13,15,26,18,22].map(function(w){ return {wch:w}; });
-        var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Inscripciones');
-        var buf = XLSX.write(wb, {bookType:'xlsx', type:'array'});
-        await dl.save({ filename: 'inscripciones-fiesta-aveit.xlsx', data: buf });
-      }catch(err){}
-    });
-  }
-
-  (async function(){
-    try{
-      if(!window.claude) return;
-      var db = await window.claude.use('db'), user = await window.claude.use('user');
-      if(!db || !user) return;
-      dbRef = db; uid = await user.id();
-      if(uid){
-        var cur = await db.doc('inscripciones/' + uid).get();
-        if(cur.exists){ f.hidden = true; $('#ya').classList.add('on'); }
-      }
-      initAdmin(db, user);
-    }catch(err){}
-  })();
+  try{ if(localStorage.getItem('aveit-inscripto')){ f.hidden = true; $('#ya').classList.add('on'); } }catch(e){}
 })();
 </script>
