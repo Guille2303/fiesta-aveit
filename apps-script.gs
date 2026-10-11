@@ -37,9 +37,9 @@ function doPost(e){
     }
 
     var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
-    var rows = [[d.nombre,'Socio','', '', "'" + d.grupo, 'Sí', d.comida, d.entrada, fecha, link]];
+    var rows = [[d.nombre,'Socio','-', '-', "'" + d.grupo, 'Revisar', d.comida, d.entrada, fecha, link || '-']];
     (d.acompanantes || []).forEach(function(g){
-      rows.push([g.nombre,'Acompañante', "'" + g.whatsapp, d.nombre, "'" + d.grupo, 'No', g.comida, '', fecha, '']);
+      rows.push([g.nombre,'Acompañante', "'" + g.whatsapp, d.nombre, "'" + d.grupo, 'No', g.comida, '-', fecha, '-']);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
     return out_({ok:true});
