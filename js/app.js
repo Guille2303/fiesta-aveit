@@ -1,0 +1,211 @@
+(function(){
+  var b = document.getElementById('verMas'); if(!b) return;
+  b.addEventListener('click', function(){
+    var open = b.getAttribute('aria-expanded') === 'true';
+    Array.prototype.forEach.call(document.querySelectorAll('.prep .extra'), function(li){ li.hidden = open; });
+    b.setAttribute('aria-expanded', open ? 'false' : 'true');
+    b.textContent = open ? 'Ver más' : 'Ver menos';
+  });
+})();
+
+(function(){
+  'use strict';
+  var MAX_ACOMPANANTES = 10;
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var f = $('#f');
+  var guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
+  var compData = '';
+
+  function copyText(text, btn, label){
+    var done = function(ok){ if(btn){ btn.textContent = ok ? 'Copiado' : 'Copiá manualmente'; setTimeout(function(){ btn.textContent = label; }, 2000); } };
+    try{ navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); }catch(e){ done(false); }
+  }
+  $('#copyAlias').addEventListener('click', function(){ copyText('aveit.mp', this, 'Copiar'); });
+
+  function val(name){ var c = $('input[name="'+name+'"]:checked', f); return c ? c.value : ''; }
+  function setErr(key, msg){
+    var w = $('[data-f="'+key+'"]'); if(!w) return;
+    w.classList.toggle('invalid', !!msg);
+    var e = $('.err', w); if(e) e.textContent = msg || '';
+    var inp = $('input[type=text],input[type=tel],select', w);
+    if(inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  $('#grupo').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,2); });
+  $$('input[name="comida"]').forEach(function(i){
+    i.addEventListener('change', function(){ $('#comidaOtraWrap').hidden = val('comida') !== 'Otra'; });
+  });
+
+  // Comprobante: se reduce a imagen liviana antes de guardarlo
+  $('#comp').addEventListener('change', function(){
+    var file = this.files && this.files[0]; if(!file) return;
+    setErr('comp','');
+    if(!/^image\//.test(file.type)){ compData=''; setErr('comp','Subí una captura o foto (imagen) del comprobante.'); return; }
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 1400, sc = Math.min(1, max/Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+        var ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+        var q = 0.8, out = c.toDataURL('image/jpeg', q);
+        while(out.length > 190000 && q > 0.3){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        if(out.length > 190000){ compData=''; setErr('comp','La imagen es muy pesada. Probá con una captura de pantalla.'); return; }
+        compData = out;
+        $('#compPrev').src = out; $('#compPrev').hidden = false;
+        $('#compName').textContent = file.name; $('#compBtn').textContent = 'Cambiar';
+      };
+      img.onerror = function(){ compData=''; setErr('comp','No pudimos leer la imagen. Probá con otra.'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+
+  // Acompañantes
+  var OPCIONES = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a','Otra'];
+  function renderGuests(){
+    var box = $('#guests'); box.innerHTML = '';
+    guests.forEach(function(g, idx){
+      var d = document.createElement('div'); d.className = 'guest'; d.dataset.i = idx;
+      d.innerHTML =
+        '<h3>Acompañante ' + (idx+1) + '</h3>' +
+        '<button type="button" class="rm" data-rm="'+idx+'">Quitar</button>' +
+        '<div class="field" data-g="nombre"><label for="gn'+idx+'" class="req">Nombre y apellido</label>' +
+        '<input type="text" id="gn'+idx+'" data-k="nombre" maxlength="80" autocomplete="off" placeholder="Nombre de tu acompañante"><p class="err" aria-live="polite"></p></div>' +
+        '<div class="field" data-g="whatsapp"><label for="gw'+idx+'" class="req">WhatsApp</label>' +
+        '<input type="tel" id="gw'+idx+'" data-k="whatsapp" maxlength="20" inputmode="tel" autocomplete="off" placeholder="351 123 4567"><p class="err" aria-live="polite"></p></div>' +
+        '<div class="field" data-g="comida"><label for="gc'+idx+'" class="req">Alimentación</label>' +
+        '<select id="gc'+idx+'" data-k="comida"><option value="">Elegí una opción</option>' +
+        OPCIONES.map(function(o){ return '<option>'+o+'</option>'; }).join('') +
+        '</select><p class="err" aria-live="polite"></p></div>' +
+        '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
+        '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>';
+      box.appendChild(d);
+      ['nombre','whatsapp','comida','otra'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
+    });
+  }
+  $('#guests').addEventListener('input', function(e){
+    var d = e.target.closest('.guest'); if(!d) return;
+    var g = guests[+d.dataset.i], k = e.target.dataset.k; if(!k) return;
+    g[k] = e.target.value;
+    if(k === 'comida'){ $('[data-g="otra"]', d).hidden = g.comida !== 'Otra'; }
+  });
+  $('#guests').addEventListener('click', function(e){
+    var rm = e.target.closest('[data-rm]'); if(!rm) return;
+    guests.splice(+rm.dataset.rm, 1);
+    if(!guests.length){
+      guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
+      var no = $('input[name="acomp"][value="No"]'); if(no) no.checked = true;
+      $('#guestsWrap').hidden = true;
+    }
+    renderGuests();
+  });
+  $('#addGuest').addEventListener('click', function(){
+    if(guests.length >= MAX_ACOMPANANTES) return;
+    guests.push({nombre:'', whatsapp:'', comida:'', otra:''}); renderGuests();
+    var last = $$('.guest').pop(); if(last) $('input', last).focus();
+  });
+  $$('input[name="acomp"]').forEach(function(i){
+    i.addEventListener('change', function(){
+      var yes = val('acomp') === 'Sí';
+      $('#guestsWrap').hidden = !yes;
+      if(yes && !$('#guests').children.length) renderGuests();
+    });
+  });
+
+  function validate(){
+    var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
+    ['nombre','grupo','entrada','comida','comidaOtra','acomp','comp'].forEach(function(k){ setErr(k,''); });
+    if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
+    if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
+    if(!val('entrada')) bad('entrada','Elegí a qué hora querés entrar.');
+    if(!val('comida')) bad('comida','Elegí una opción.');
+    if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
+    if(!val('acomp')) bad('acomp','Elegí una opción.');
+    if(val('acomp') === 'Sí'){
+      $$('.guest').forEach(function(d, idx){
+        var g = guests[idx];
+        $$('[data-g]', d).forEach(function(w){ w.classList.remove('invalid'); $('.err', w).textContent=''; });
+        var mark = function(k, msg){ var w = $('[data-g="'+k+'"]', d); w.classList.add('invalid'); $('.err', w).textContent = msg; if(!first) first = w; };
+        if(!g.nombre.trim()) mark('nombre','Escribí el nombre de tu acompañante.');
+        if(g.whatsapp.replace(/\D/g,'').length < 8) mark('whatsapp','Escribí un WhatsApp válido.');
+        if(!g.comida) mark('comida','Elegí la alimentación.');
+        if(g.comida === 'Otra' && !g.otra.trim()) mark('otra','Contanos cuál.');
+      });
+    }
+    if(!compData) bad('comp', $('#comp').files && $('#comp').files[0] ? 'La imagen no se pudo procesar. Probá con otra.' : 'Subí el comprobante de pago.');
+    if(first){ first.scrollIntoView({behavior:'smooth', block:'center'}); return false; }
+    return true;
+  }
+
+  function foodOf(c, otra){ return c === 'Otra' ? 'Otra: ' + otra.trim() : c; }
+  function collect(){
+    var ac = val('acomp');
+    return {
+      nombre: $('#nombre').value.trim(),
+      grupo: $('#grupo').value,
+      entrada: val('entrada'),
+      comida: foodOf(val('comida'), $('#comidaOtra').value),
+      acompanante: ac,
+      acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra) }; }) : []
+    };
+  }
+  function summaryText(d){
+    var l = ['Inscripción Fiesta AVEIT · 4 de diciembre','Nombre: ' + d.nombre,'Grupo viajero: ' + d.grupo,'Entrada: ' + d.entrada,'Alimentación: ' + d.comida];
+    if(d.acompanante === 'Sí'){
+      l.push('Acompañantes (se pagan al secretario):');
+      d.acompanantes.forEach(function(g, i){ l.push('  ' + (i+1) + '. ' + g.nombre + ' · ' + g.whatsapp + ' · ' + g.comida); });
+    } else l.push('Acompañante: ' + (d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante'));
+    l.push('Primera cuota ($20.000): comprobante cargado');
+    return l.join('\n');
+  }
+
+  function showDone(d){
+    f.hidden = true; $('#ya').classList.remove('on');
+    var done = $('#done'); done.classList.add('on');
+    $('#summary').textContent = summaryText(d);
+    var st = $('#status');
+    st.className = 'status ok';
+    st.textContent = 'Tu inscripción quedó registrada. Revisamos tu comprobante y te confirmamos por WhatsApp.';
+    done.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function showYa(){ f.hidden = true; $('#done').classList.remove('on'); $('#ya').classList.add('on'); $('#ya').scrollIntoView({behavior:'smooth', block:'start'}); }
+
+  /* Configuración */
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbyOAKIp26MJLThm6QOxUFtVD_gnrvGnN8DNfIbqSHbXUK5o1LQQoglWv6ANs1Wx_PIl/exec";
+  /* MODO_PRUEBA = true permite enviar muchas veces. Poner false antes de compartir el enlace. */
+  var MODO_PRUEBA = true;
+  var KEY = 'aveit-inscripto';
+  var TIMEOUT_MS = 30000;
+
+  function remember(){ if(MODO_PRUEBA) return; try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+
+  async function send(payload){
+    var ctrl = new AbortController(), t = setTimeout(function(){ ctrl.abort(); }, TIMEOUT_MS);
+    try{
+      var res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload), signal: ctrl.signal });
+      return await res.json();
+    } finally { clearTimeout(t); }
+  }
+
+  var sending = false;
+  f.addEventListener('submit', async function(e){
+    e.preventDefault();
+    if(sending) return;
+    $('#sendError').hidden = true;
+    if(!validate()) return;
+    var btn = $('#send'); sending = true; btn.disabled = true; btn.textContent = 'Enviando…';
+    var data = collect(), result = null;
+    try{
+      result = await send(Object.assign({}, data, { comprobante: compData, modoPrueba: MODO_PRUEBA, web: $('#web').value }));
+    }catch(err){ result = null; }
+    sending = false; btn.disabled = false; btn.textContent = 'Confirmar inscripción';
+    if(result && result.duplicate){ remember(); showYa(); return; }
+    if(result && result.ok){ remember(); showDone(data); return; }
+    var msg = $('#sendError'); msg.hidden = false; msg.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  $('#copySummary').addEventListener('click', function(){ copyText($('#summary').textContent, this, 'Copiar resumen'); });
+
+  try{ if(!MODO_PRUEBA && localStorage.getItem(KEY)){ showYa(); } }catch(e){}
+})();

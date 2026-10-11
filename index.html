@@ -5,195 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17080e">
 <title>Fiesta AVEIT</title>
+<meta name="description" content="Inscripción a la fiesta de AVEIT. Viernes 4 de diciembre en la sede. Dress code elegante, barra libre y comida libre.">
+<meta property="og:title" content="Fiesta AVEIT">
+<meta property="og:description" content="Viernes 4 de diciembre en la sede. Dress code elegante, barra libre y comida libre. Reservá tu lugar.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2317080e'/%3E%3Cpath d='M32 10l6 16 16 6-16 6-6 16-6-16-16-6 16-6z' fill='%23dcc391'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-/* Layout: una sola columna tipo invitación impresa. Hero con fecha grande, lista de lo que se prepara, precios en dos columnas, formulario en secciones con hilos dorados. */
-:root{
-  --night:#17080e;
-  --wine:#2a0e18;
-  --velvet:#431525;
-  --champagne:#dcc391;
-  --champagne-dim:#a8936a;
-  --ivory:#f5ede1;
-  --mist:#c4b3a6;
-  --error:#ff9f95;
-  --ok:#b9d9b0;
-  --display:'Bodoni Moda','Didot','Playfair Display',Georgia,serif;
-  --body:'Jost','Helvetica Neue',Arial,sans-serif;
-  color-scheme:dark;
-}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-img{max-width:100%}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--night);color:var(--ivory);
-  font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;
-  padding-inline:20px;padding-block:0 80px;
-  background-image:radial-gradient(900px 500px at 50% -80px,var(--velvet),transparent 70%);
-  background-repeat:no-repeat;
-}
-.wrap{max-width:720px;margin:0 auto}
-.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--champagne);font-weight:400}
-h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
-
-/* Hero */
-.hero{text-align:center;padding-block:64px 40px}
-.hero .eyebrow{display:block;margin-bottom:28px}
-.hero h1{font-size:clamp(46px,11vw,92px);line-height:.98;letter-spacing:-.01em;font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0}
-.hero h1 em{display:block;font-style:italic;font-weight:400;color:var(--champagne)}
-.rule{display:flex;align-items:center;gap:16px;margin:36px auto;max-width:420px;color:var(--champagne)}
-.rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--champagne-dim))}
-.rule::after{background:linear-gradient(270deg,transparent,var(--champagne-dim))}
-.rule i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--champagne)}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid rgba(220,195,145,.35)}
-.fact{padding:22px 10px;text-align:center;display:flex;flex-direction:column}
-.fact span{order:-1;margin:0 0 14px!important}
-.fact b{flex:1;display:flex!important;align-items:center;justify-content:center}
-.fact+.fact{border-left:1px solid rgba(220,195,145,.35)}
-.fact b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,4.6vw,30px);line-height:1.15;color:var(--ivory)}
-.fact span{display:block;margin-top:6px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--champagne)}
-.lead{font-size:18px;color:var(--mist);max-width:540px;margin:32px auto 0;text-align:center}
-.lead strong{color:var(--ivory);font-weight:400}
-
-/* Sections */
-section.block{padding-block:44px 8px}
-.sec-title{display:flex;align-items:baseline;gap:14px;margin-bottom:24px}
-.sec-title h2{font-size:clamp(28px,6vw,38px);line-height:1.1}
-.sec-title .eyebrow{white-space:nowrap}
-
-.prep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px}
-.prep li{padding:13px 0;border-bottom:1px solid rgba(220,195,145,.2);display:flex;gap:12px;align-items:baseline;font-size:17px}
-.prep li::before{content:"";flex:none;width:5px;height:5px;transform:rotate(45deg);background:var(--champagne);translate:0 -3px}
-.note{font-size:14px;color:var(--mist);margin-top:14px}
-
-/* Pricing */
-.prices{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
-.price{padding:28px 24px;border:1px solid rgba(220,195,145,.35);display:flex;flex-direction:column;gap:6px;min-width:0}
-.price.best{background:linear-gradient(160deg,rgba(220,195,145,.14),rgba(220,195,145,.03));border-color:var(--champagne)}
-.price .tag{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--champagne)}
-.price .amt{font-family:var(--display);font-size:clamp(40px,9vw,56px);line-height:1.05;font-variant-numeric:tabular-nums lining-nums}
-.price .amt small{font-size:.38em;color:var(--mist);font-family:var(--body);letter-spacing:.04em}
-.price p{margin:6px 0 0;color:var(--mist);font-size:15px}
-.price p b{color:var(--ivory);font-weight:400}
-.cuotas{margin-top:16px;font-size:15px;color:var(--mist);border-left:1px solid var(--champagne);padding-left:16px}
-
-/* Form */
-form{display:block}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:26px;min-width:0}
-.field>label,.field>legend,legend.lbl{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--champagne);font-weight:400;padding:0}
-fieldset{border:0;margin:0;padding:0;min-width:0}
-.req::after{content:" *";color:var(--champagne)}
-.hint{font-size:14px;color:var(--mist);margin:0}
-input[type=text],input[type=email],input[type=tel],textarea,select{
-  width:100%;font:inherit;font-size:17px;color:var(--ivory);background:rgba(245,237,225,.04);
-  border:0;border-bottom:1px solid var(--champagne-dim);border-radius:0;padding:12px 12px;outline:none;
-  transition:border-color .2s,background .2s;
-}
-textarea{resize:vertical;min-height:84px}
-select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--champagne) 50%),linear-gradient(135deg,var(--champagne) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
-select option{background:var(--wine);color:var(--ivory)}
-input::placeholder,textarea::placeholder{color:rgba(196,179,166,.55)}
-input:focus,textarea:focus,select:focus{border-color:var(--champagne);background:rgba(245,237,225,.08)}
-:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
-.err{color:var(--error);font-size:14px;margin:0;min-height:0}
-.invalid input,.invalid select,.invalid textarea{border-color:var(--error)}
-.invalid .choices label{border-color:rgba(255,159,149,.6)}
-
-.choices{display:grid;gap:10px}
-.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.choices.chips{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.choices label{position:relative;display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border:1px solid rgba(220,195,145,.3);cursor:pointer;transition:border-color .2s,background .2s;min-width:0;font-size:16px;line-height:1.35}
-.choices label:hover{border-color:var(--champagne)}
-.choices input{position:absolute;opacity:0;pointer-events:none}
-.choices .mark{flex:none;width:16px;height:16px;border:1px solid var(--champagne);margin-top:2px;display:grid;place-items:center}
-.choices input[type=radio]+.mark{border-radius:50%}
-.choices .mark::after{content:"";width:8px;height:8px;background:var(--champagne);transform:scale(0);transition:transform .15s}
-.choices input[type=radio]+.mark::after{border-radius:50%}
-.choices input:checked+.mark::after{transform:scale(1)}
-.choices label:has(input:checked){border-color:var(--champagne);background:rgba(220,195,145,.1)}
-.choices input:focus-visible+.mark{outline:2px solid var(--champagne);outline-offset:3px}
-.choices small{display:block;color:var(--mist);font-size:13px;margin-top:3px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-
-/* Acompañantes */
-.guests{display:grid;gap:14px;margin-bottom:14px}
-.guest{border:1px solid rgba(220,195,145,.3);padding:20px 18px 6px;position:relative;background:rgba(245,237,225,.025)}
-.guest h3{font-size:20px;font-style:italic;color:var(--champagne);margin-bottom:16px}
-.guest .rm{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;background:none;border:0;color:var(--mist);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px}
-.guest .rm:hover{color:var(--error)}
-.btn-ghost{background:none;border:1px solid var(--champagne);color:var(--champagne);font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:13px 22px;cursor:pointer;transition:background .2s,color .2s}
-.btn-ghost:hover{background:var(--champagne);color:var(--night)}
-
-/* Pago */
-.pay{border:1px solid var(--champagne);padding:26px 22px;margin-bottom:26px;background:linear-gradient(160deg,rgba(220,195,145,.12),rgba(220,195,145,.02))}
-.pay .total{font-family:var(--display);font-size:46px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.pay dl{margin:20px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:16px}
-.pay dt{color:var(--champagne);font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding-top:3px}
-.pay dd{margin:0;overflow-wrap:anywhere}
-.copy{background:none;border:0;color:var(--champagne);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;margin-left:10px;padding:2px 4px;text-decoration:underline;text-underline-offset:4px}
-.todo{color:var(--mist);font-style:italic}
-
-.submit{width:100%;margin-top:14px;background:var(--champagne);color:var(--night);border:0;font:inherit;font-weight:500;font-size:14px;letter-spacing:.28em;text-transform:uppercase;padding:20px;cursor:pointer;transition:background .2s,transform .2s}
-.submit:hover{background:var(--ivory)}
-.submit:disabled{opacity:.6;cursor:wait}
-.fine{font-size:13px;color:var(--mist);text-align:center;margin-top:16px}
-
-/* Tarjeta del formulario */
-.card{background:linear-gradient(180deg,#2a1a1c,#231416);border:1px solid rgba(220,195,145,.3);padding:36px 32px 32px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.card .pay{background:rgba(23,8,14,.35)}
-.card .guest{background:rgba(23,8,14,.28)}
-.card .done{padding-block:24px 8px}
-/* Éxito */
-.done{display:none;text-align:center;padding-block:56px 16px}
-.done.on{display:block}
-.done h2{font-size:clamp(34px,8vw,54px);line-height:1.05}
-.done h2 em{color:var(--champagne)}
-.summary{white-space:pre-wrap;text-align:left;font-size:15px;background:rgba(245,237,225,.05);border:1px solid rgba(220,195,145,.3);padding:20px;margin:28px 0 18px;overflow-wrap:anywhere}
-.status{font-size:15px;margin:14px 0 0}
-.status.ok{color:var(--ok)}
-.status.warn{color:var(--error)}
-footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--champagne-dim)}
-
-@media (max-width:620px){
-  .card{padding:26px 18px 24px}
-  .choices.chips{grid-template-columns:1fr}
-  .upload{flex-direction:column;align-items:stretch}
-  .upload .fname{flex:none}
-  .upload .pick{text-align:center;display:block}
-  .upload img{width:96px;height:96px}
-  .facts{grid-template-columns:1fr}
-  .fact+.fact{border-left:0;border-top:1px solid rgba(220,195,145,.35)}
-  .prep{grid-template-columns:1fr}
-  .prices{grid-template-columns:1fr}
-  .row2{grid-template-columns:1fr}
-  .choices.two{grid-template-columns:1fr}
-  .sec-title{flex-direction:column;gap:4px}
-  .pay dl{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-.upload{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px dashed var(--champagne);padding:18px;background:rgba(245,237,225,.03)}
-.upload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.upload .pick{cursor:pointer}
-.upload img{width:64px;height:64px;object-fit:cover;border:1px solid var(--champagne-dim)}
-.upload .fname{font-size:15px;color:var(--mist);overflow-wrap:anywhere;min-width:0;flex:1}
-.upload:has(input:focus-visible) .pick{outline:2px solid var(--champagne);outline-offset:3px}
-.admin{margin-top:72px;padding-top:36px;border-top:1px solid rgba(220,195,145,.35)}
-.admin .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-.tbl{overflow-x:auto;border:1px solid rgba(220,195,145,.25)}
-.tbl table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
-.tbl th{font-weight:400;text-align:left;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--champagne);padding:12px;border-bottom:1px solid rgba(220,195,145,.35);white-space:nowrap}
-.tbl td{padding:10px 12px;border-bottom:1px solid rgba(220,195,145,.12);vertical-align:top}
-.tbl td.num{font-variant-numeric:tabular-nums}
-.linkbtn{background:none;border:0;color:var(--champagne);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
-.modal{position:fixed;inset:0;background:rgba(10,4,7,.92);display:grid;place-items:center;padding:20px;z-index:10}
-.modal img{max-width:100%;max-height:85vh;border:1px solid var(--champagne)}
-.modal .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px}
-</style>
+<link rel="stylesheet" href="css/styles.css">
 
 </head>
 <body>
@@ -224,7 +45,7 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       <li class="extra" hidden>DJ</li>
       <li class="extra" hidden>Souvenir</li>
     </ul>
-    <button type="button" class="btn-ghost" id="verMas" aria-expanded="false" style="margin-top:18px">Ver más</button>
+    <button type="button" id="verMas" aria-expanded="false" class="btn-ghost mt-18">Ver más</button>
     <p class="note">Estamos cerrando los detalles. Cualquier novedad la compartimos por WhatsApp.</p>
   </section>
 
@@ -250,17 +71,18 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
 
     <div class="card">
 
-    <div class="done" id="ya" role="status" style="padding-top:8px">
+    <div class="done pt-8" id="ya" role="status">
       <span class="eyebrow">Ya estás anotado/a</span>
-      <h2 style="margin-top:18px">Ya completaste <em>tu inscripción</em></h2>
-      <p class="lead" style="margin-top:20px">El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.</p>
+      <h2 class="mt-18">Ya completaste <em>tu inscripción</em></h2>
+      <p class="lead mt-20">El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.</p>
     </div>
 
-    <form id="f" novalidate>
+    <form id="f" novalidate autocomplete="on">
+      <div class="hp" aria-hidden="true"><label for="web">No completar</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
       <div class="row2">
         <div class="field" data-f="nombre">
           <label for="nombre" class="req">Nombre y apellido</label>
-          <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Ej: Juanma Actis">
+          <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="80" placeholder="Ej: Juanma Actis">
           <p class="err" aria-live="polite"></p>
         </div>
         <div class="field" data-f="grupo">
@@ -293,7 +115,7 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       </fieldset>
       <div class="field" id="comidaOtraWrap" hidden data-f="comidaOtra">
         <label for="comidaOtra" class="req">Contanos cuál</label>
-        <input type="text" id="comidaOtra" name="comidaOtra" placeholder="Alergia, intolerancia u otra restricción">
+        <input type="text" id="comidaOtra" name="comidaOtra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra restricción">
         <p class="err" aria-live="polite"></p>
       </div>
 
@@ -309,16 +131,16 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       </fieldset>
 
       <div id="guestsWrap" hidden>
-        <p class="hint" style="margin-bottom:14px">La entrada de tus acompañantes se paga al secretario.</p>
+        <p class="hint mb-14">La entrada de tus acompañantes se paga al secretario.</p>
         <div class="guests" id="guests"></div>
         <button type="button" class="btn-ghost" id="addGuest">+ Agregar acompañante</button>
-        <div style="height:34px"></div>
+        <div class="spacer-34"></div>
       </div>
 
-      <div class="sec-title" style="margin-top:20px"><span class="eyebrow">Pago</span><h2>Primera cuota</h2></div>
+      <div class="sec-title mt-20"><span class="eyebrow">Pago</span><h2>Primera cuota</h2></div>
       <div class="pay">
         <div class="total">$20.000</div>
-        <p class="hint" style="margin-top:8px">Transferí y subí el comprobante para asegurar el precio de preventa.</p>
+        <p class="hint mt-8">Transferí y subí el comprobante para asegurar el precio de preventa.</p>
         <dl>
           <dt>Alias</dt>
           <dd><span id="payAlias">aveit.mp</span><button type="button" class="copy" id="copyAlias">Copiar</button></dd>
@@ -337,11 +159,12 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       </div>
 
       <button type="submit" class="submit" id="send">Confirmar inscripción</button>
+      <p class="status warn" id="sendError" role="alert" hidden>No pudimos enviar tu inscripción. Revisá tu conexión y probá de nuevo. Si sigue fallando, avisanos por WhatsApp.</p>
     </form>
 
     <div class="done" id="done" role="status">
       <span class="eyebrow">Recibimos tu inscripción</span>
-      <h2 style="margin-top:18px">Nos vemos el <em>4 de diciembre</em></h2>
+      <h2 class="mt-18">Nos vemos el <em>4 de diciembre</em></h2>
       <div class="summary" id="summary"></div>
       <button type="button" class="btn-ghost" id="copySummary">Copiar resumen</button>
       <p class="status" id="status"></p>
@@ -351,248 +174,9 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
 
 
   <footer>AVEIT · UTN</footer>
-  <script>
-  (function(){
-    var b = document.getElementById('verMas'); if(!b) return;
-    b.addEventListener('click', function(){
-      var open = b.getAttribute('aria-expanded') === 'true';
-      Array.prototype.forEach.call(document.querySelectorAll('.prep .extra'), function(li){ li.hidden = open; });
-      b.setAttribute('aria-expanded', open ? 'false' : 'true');
-      b.textContent = open ? 'Ver más' : 'Ver menos';
-    });
-  })();
-  </script>
-  <canvas id="confetti" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
-  <script>
-  /* Confeti fino al entrar: papelitos dorados y marfil que caen despacio. */
-  (function(){
-    var cv = document.getElementById('confetti');
-    if(!cv) return;
-    try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ cv.remove(); return; } }catch(e){}
-    var ctx = cv.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    function size(){ W = window.innerWidth; H = window.innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-    size(); window.addEventListener('resize', size);
-    var cols = ['#dcc391','#f5ede1','#c9a96a','#e9d9b5','#a8936a','#7a2a42'];
-    var n = Math.round(Math.min(110, Math.max(60, W/10))), p = [];
-    for(var i=0;i<n;i++){
-      var fromLeft = i % 2 === 0;
-      p.push({
-        x: Math.random()*W, y: -20 - Math.random()*H*0.35,
-        vx: (Math.random()-.5)*0.9, vy: 1.5 + Math.random()*1.5,
-        w: 4 + Math.random()*5, h: 7 + Math.random()*8, circle: Math.random() < .25,
-        r: Math.random()*6.28, vr: (Math.random()-.5)*0.1,
-        sw: Math.random()*6.28, vs: 0.03 + Math.random()*0.03,
-        c: cols[(Math.random()*cols.length)|0], a: 0.9
-      });
-    }
-    var t0 = performance.now(), last = t0, DUR = 4600;
-    function frame(now){
-      var el = now - t0, k = Math.min(2.5, (now - last) / 16.67); last = now;
-      ctx.clearRect(0,0,W,H);
-      var alive = false;
-      p.forEach(function(q){
-        q.sw += q.vs*k; q.x += (q.vx + Math.sin(q.sw)*1.1)*k; q.y += q.vy*k; q.r += q.vr*k;
-        if(el > DUR - 1400) q.a = Math.max(0, q.a - 0.014*k);
-        if(q.y < H + 20 && q.a > 0){ alive = true;
-          ctx.save(); ctx.globalAlpha = q.a; ctx.translate(q.x, q.y); ctx.rotate(q.r);
-          ctx.scale(1, Math.cos(q.sw*1.3)); ctx.fillStyle = q.c;
-          if(q.circle){ ctx.beginPath(); ctx.arc(0,0,q.w/2,0,6.28); ctx.fill(); }
-          else ctx.fillRect(-q.w/2, -q.h/2, q.w, q.h);
-          ctx.restore();
-        }
-      });
-      if(alive && el < DUR + 1500) requestAnimationFrame(frame); else cv.remove();
-    }
-    requestAnimationFrame(frame);
-  })();
-  </script>
+  <canvas id="confetti" aria-hidden="true"></canvas>
 </div>
-
-<script>
-(function(){
-  var $ = function(s, r){ return (r||document).querySelector(s); };
-  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
-  var f = $('#f');
-  var guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
-  var compData = '';
-
-  function copyText(text, btn, label){
-    var done = function(ok){ if(btn){ btn.textContent = ok ? 'Copiado' : 'Copiá manualmente'; setTimeout(function(){ btn.textContent = label; }, 2000); } };
-    try{ navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); }catch(e){ done(false); }
-  }
-  $('#copyAlias').addEventListener('click', function(){ copyText('aveit.mp', this, 'Copiar'); });
-
-  function val(name){ var c = $('input[name="'+name+'"]:checked', f); return c ? c.value : ''; }
-  function setErr(key, msg){
-    var w = $('[data-f="'+key+'"]'); if(!w) return;
-    w.classList.toggle('invalid', !!msg);
-    var e = $('.err', w); if(e) e.textContent = msg || '';
-  }
-
-  $('#grupo').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,2); });
-  $$('input[name="comida"]').forEach(function(i){
-    i.addEventListener('change', function(){ $('#comidaOtraWrap').hidden = val('comida') !== 'Otra'; });
-  });
-
-  // Comprobante: se reduce a imagen liviana antes de guardarlo
-  $('#comp').addEventListener('change', function(){
-    var file = this.files && this.files[0]; if(!file) return;
-    setErr('comp','');
-    if(!/^image\//.test(file.type)){ compData=''; setErr('comp','Subí una captura o foto (imagen) del comprobante.'); return; }
-    var fr = new FileReader();
-    fr.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var max = 1400, sc = Math.min(1, max/Math.max(img.width, img.height));
-        var c = document.createElement('canvas'); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
-        var ctx = c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
-        var q = 0.8, out = c.toDataURL('image/jpeg', q);
-        while(out.length > 190000 && q > 0.3){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
-        if(out.length > 190000){ compData=''; setErr('comp','La imagen es muy pesada. Probá con una captura de pantalla.'); return; }
-        compData = out;
-        $('#compPrev').src = out; $('#compPrev').hidden = false;
-        $('#compName').textContent = file.name; $('#compBtn').textContent = 'Cambiar';
-      };
-      img.onerror = function(){ compData=''; setErr('comp','No pudimos leer la imagen. Probá con otra.'); };
-      img.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-
-  // Acompañantes
-  var OPCIONES = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a','Otra'];
-  function renderGuests(){
-    var box = $('#guests'); box.innerHTML = '';
-    guests.forEach(function(g, idx){
-      var d = document.createElement('div'); d.className = 'guest'; d.dataset.i = idx;
-      d.innerHTML =
-        '<h3>Acompañante ' + (idx+1) + '</h3>' +
-        '<button type="button" class="rm" data-rm="'+idx+'">Quitar</button>' +
-        '<div class="field" data-g="nombre"><label for="gn'+idx+'" class="req">Nombre y apellido</label>' +
-        '<input type="text" id="gn'+idx+'" data-k="nombre" placeholder="Nombre de tu acompañante"><p class="err" aria-live="polite"></p></div>' +
-        '<div class="field" data-g="whatsapp"><label for="gw'+idx+'" class="req">WhatsApp</label>' +
-        '<input type="tel" id="gw'+idx+'" data-k="whatsapp" placeholder="351 123 4567"><p class="err" aria-live="polite"></p></div>' +
-        '<div class="field" data-g="comida"><label for="gc'+idx+'" class="req">Alimentación</label>' +
-        '<select id="gc'+idx+'" data-k="comida"><option value="">Elegí una opción</option>' +
-        OPCIONES.map(function(o){ return '<option>'+o+'</option>'; }).join('') +
-        '</select><p class="err" aria-live="polite"></p></div>' +
-        '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
-        '<input type="text" id="go'+idx+'" data-k="otra" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>';
-      box.appendChild(d);
-      ['nombre','whatsapp','comida','otra'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
-    });
-  }
-  $('#guests').addEventListener('input', function(e){
-    var d = e.target.closest('.guest'); if(!d) return;
-    var g = guests[+d.dataset.i], k = e.target.dataset.k; if(!k) return;
-    g[k] = e.target.value;
-    if(k === 'comida'){ $('[data-g="otra"]', d).hidden = g.comida !== 'Otra'; }
-  });
-  $('#guests').addEventListener('click', function(e){
-    var rm = e.target.closest('[data-rm]'); if(!rm) return;
-    guests.splice(+rm.dataset.rm, 1);
-    if(!guests.length){
-      guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
-      var no = $('input[name="acomp"][value="No"]'); if(no) no.checked = true;
-      $('#guestsWrap').hidden = true;
-    }
-    renderGuests();
-  });
-  $('#addGuest').addEventListener('click', function(){
-    guests.push({nombre:'', whatsapp:'', comida:'', otra:''}); renderGuests();
-    var last = $$('.guest').pop(); if(last) $('input', last).focus();
-  });
-  $$('input[name="acomp"]').forEach(function(i){
-    i.addEventListener('change', function(){
-      var yes = val('acomp') === 'Sí';
-      $('#guestsWrap').hidden = !yes;
-      if(yes && !$('#guests').children.length) renderGuests();
-    });
-  });
-
-  function validate(){
-    var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
-    ['nombre','grupo','entrada','comida','comidaOtra','acomp','comp'].forEach(function(k){ setErr(k,''); });
-    if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
-    if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
-    if(!val('entrada')) bad('entrada','Elegí a qué hora querés entrar.');
-    if(!val('comida')) bad('comida','Elegí una opción.');
-    if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
-    if(!val('acomp')) bad('acomp','Elegí una opción.');
-    if(val('acomp') === 'Sí'){
-      $$('.guest').forEach(function(d, idx){
-        var g = guests[idx];
-        $$('[data-g]', d).forEach(function(w){ w.classList.remove('invalid'); $('.err', w).textContent=''; });
-        var mark = function(k, msg){ var w = $('[data-g="'+k+'"]', d); w.classList.add('invalid'); $('.err', w).textContent = msg; if(!first) first = w; };
-        if(!g.nombre.trim()) mark('nombre','Escribí el nombre de tu acompañante.');
-        if(g.whatsapp.replace(/\D/g,'').length < 8) mark('whatsapp','Escribí un WhatsApp válido.');
-        if(!g.comida) mark('comida','Elegí la alimentación.');
-        if(g.comida === 'Otra' && !g.otra.trim()) mark('otra','Contanos cuál.');
-      });
-    }
-    if(!compData) bad('comp', $('#comp').files && $('#comp').files[0] ? 'La imagen no se pudo procesar. Probá con otra.' : 'Subí el comprobante de pago.');
-    if(first){ first.scrollIntoView({behavior:'smooth', block:'center'}); return false; }
-    return true;
-  }
-
-  function foodOf(c, otra){ return c === 'Otra' ? 'Otra: ' + otra.trim() : c; }
-  function collect(){
-    var ac = val('acomp');
-    return {
-      nombre: $('#nombre').value.trim(),
-      grupo: $('#grupo').value,
-      entrada: val('entrada'),
-      comida: foodOf(val('comida'), $('#comidaOtra').value),
-      acompanante: ac,
-      acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra) }; }) : [],
-      pago: 'Sí',
-      enviado: new Date().toISOString()
-    };
-  }
-  function summaryText(d){
-    var l = ['Inscripción Fiesta AVEIT · 4 de diciembre','Nombre: ' + d.nombre,'Grupo viajero: ' + d.grupo,'Entrada: ' + d.entrada,'Alimentación: ' + d.comida];
-    if(d.acompanante === 'Sí'){
-      l.push('Acompañantes (se pagan al secretario):');
-      d.acompanantes.forEach(function(g, i){ l.push('  ' + (i+1) + '. ' + g.nombre + ' · ' + g.whatsapp + ' · ' + g.comida); });
-    } else l.push('Acompañante: ' + (d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante'));
-    l.push('Primera cuota ($20.000): comprobante cargado');
-    return l.join('\n');
-  }
-
-  function showDone(d, saved){
-    f.hidden = true; $('#ya').classList.remove('on');
-    var done = $('#done'); done.classList.add('on');
-    $('#summary').textContent = summaryText(d);
-    var st = $('#status');
-    if(saved){ st.className = 'status ok'; st.textContent = 'Tu inscripción quedó registrada. Revisamos tu comprobante y te confirmamos por WhatsApp.'; }
-    else { st.className = 'status warn'; st.textContent = 'No pudimos registrar tu inscripción automáticamente. Copiá el resumen y mandalo por WhatsApp a la organización, junto con el comprobante.'; }
-    done.scrollIntoView({behavior:'smooth', block:'start'});
-  }
-
-  var ENDPOINT = "https://script.google.com/macros/s/AKfycbyOAKIp26MJLThm6QOxUFtVD_gnrvGnN8DNfIbqSHbXUK5o1LQQoglWv6ANs1Wx_PIl/exec";
-  /* MODO_PRUEBA = true permite enviar muchas veces. Poner false antes de compartir el enlace. */
-  var MODO_PRUEBA = true;
-  var KEY = 'aveit-inscripto';
-  f.addEventListener('submit', async function(e){
-    e.preventDefault();
-    if(!validate()) return;
-    var btn = $('#send'); btn.disabled = true; btn.textContent = 'Enviando…';
-    var data = collect(), saved = false, dup = false;
-    try{
-      if(/^https:/.test(ENDPOINT)){
-        var res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({}, data, { comprobante: compData, modoPrueba: MODO_PRUEBA })) });
-        var j = await res.json();
-        if(j.duplicate) dup = true; else if(j.ok) saved = true;
-      }
-    }catch(err){ saved = false; }
-    if(dup){ if(!MODO_PRUEBA){ try{ localStorage.setItem(KEY,'1'); }catch(e){} } f.hidden = true; $('#ya').classList.add('on'); return; }
-    if(saved && !MODO_PRUEBA){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
-    showDone(data, saved);
-  });
-  $('#copySummary').addEventListener('click', function(){ copyText($('#summary').textContent, this, 'Copiar resumen'); });
-
-  try{ if(!MODO_PRUEBA && localStorage.getItem('aveit-inscripto')){ f.hidden = true; $('#ya').classList.add('on'); } }catch(e){}
-})();
-</script>
+  <script src="js/app.js" defer></script>
+  <script src="js/confetti.js" defer></script>
 </body>
 </html>

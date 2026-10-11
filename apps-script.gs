@@ -1,53 +1,106 @@
 /**
  * Fiesta AVEIT: recibe las inscripciones y las guarda en esta hoja de Google.
- * Pegar en Extensiones > Apps Script de la hoja, implementar como "Aplicación web"
- * (Ejecutar como: Yo / Acceso: Cualquier usuario) y copiar la URL en index.html (ENDPOINT).
+ *
+ * Instalación: pegar en Extensiones > Apps Script de la hoja, implementar como
+ * "Aplicación web" (Ejecutar como: Yo / Acceso: Cualquier usuario) y copiar la URL
+ * que termina en /exec en js/app.js (ENDPOINT).
+ * Al cambiar este archivo hay que crear una Nueva versión de la implementación.
  */
 var HOJA = 'Inscripciones';
 var CARPETA_ID = '1hXApqWOczSGfltFgT1J-hlt8-2U-WkVV'; // carpeta principal de Drive
 var SUBCARPETA = 'Comprobantes'; // se crea adentro de la principal si no existe
 var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante'];
 
+var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
+var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
+var MAX_ACOMPANANTES = 10;
+var MAX_COMPROBANTE = 400000; // caracteres del data URL
+
+// ---------- utilidades ----------
 function norm_(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
 function out_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function txt_(v, max){ return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0, max); }
+// Evita que Sheets interprete un texto como fórmula (=, +, -, @).
+function safe_(v){ return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function comida_(v){
+  v = txt_(v, 130);
+  if(COMIDAS.indexOf(v) >= 0) return v;
+  if(/^Otra: .{1,120}$/.test(v)) return v;
+  return null;
+}
 
+// Valida y limpia lo que manda la página. Devuelve null si algo no es válido.
+function validar_(d){
+  if(!d || typeof d !== 'object') return null;
+  var nombre = txt_(d.nombre, 80);
+  var grupo = String(d.grupo == null ? '' : d.grupo);
+  var entrada = txt_(d.entrada, 30);
+  var comida = comida_(d.comida);
+  if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida) return null;
+  if(typeof d.comprobante !== 'string' || d.comprobante.length > MAX_COMPROBANTE || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante)) return null;
+
+  var acomp = [];
+  if(d.acompanante === 'Sí'){
+    var lista = Array.isArray(d.acompanantes) ? d.acompanantes : [];
+    if(!lista.length || lista.length > MAX_ACOMPANANTES) return null;
+    for(var i = 0; i < lista.length; i++){
+      var g = lista[i] || {};
+      var gn = txt_(g.nombre, 80), gw = txt_(g.whatsapp, 20), gc = comida_(g.comida);
+      if(gn.length < 2 || !/^[\d\s()+\-.]+$/.test(gw) || gw.replace(/\D/g,'').length < 8 || !gc) return null;
+      acomp.push({ nombre: gn, whatsapp: gw, comida: gc });
+    }
+  }
+  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, acompanantes: acomp, comprobante: d.comprobante };
+}
+
+// ---------- endpoint ----------
 function doPost(e){
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
   try{
-    var d = JSON.parse(e.postData.contents);
+    lock.waitLock(20000);
+    var raw = JSON.parse(e.postData.contents);
+
+    // Campo trampa para bots: si viene lleno, se ignora sin guardar.
+    if(raw && raw.web) return out_({ok:true});
+
+    var d = validar_(raw);
+    if(!d) return out_({ok:false, error:'invalid'});
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(HOJA) || ss.insertSheet(HOJA);
-    if(sh.getLastRow() === 0){ sh.appendRow(COLUMNAS); sh.setFrozenRows(1); sh.getRange(1,1,1,COLUMNAS.length).setFontWeight('bold'); }
+    if(sh.getLastRow() === 0){
+      sh.appendRow(COLUMNAS); sh.setFrozenRows(1);
+      sh.getRange(1,1,1,COLUMNAS.length).setFontWeight('bold');
+    }
 
     // Una sola inscripción por socio: mismo nombre y apellido ya cargado como Socio.
-    var filas = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,2).getValues() : [];
-    var nuevo = norm_(d.nombre);
-    for(var i=0;i<filas.length && !d.modoPrueba;i++){
-      if(filas[i][1] === 'Socio' && norm_(filas[i][0]) === nuevo) return out_({ok:false, duplicate:true});
+    // En modo prueba (raw.modoPrueba) no se revisa.
+    if(!raw.modoPrueba && sh.getLastRow() > 1){
+      var filas = sh.getRange(2,1,sh.getLastRow()-1,2).getValues();
+      var nuevo = norm_(d.nombre);
+      for(var i = 0; i < filas.length; i++){
+        if(filas[i][1] === 'Socio' && norm_(filas[i][0]) === nuevo) return out_({ok:false, duplicate:true});
+      }
     }
 
-    // Comprobante a Drive
-    var link = '';
-    if(d.comprobante){
-      var principal = DriveApp.getFolderById(CARPETA_ID);
-      var sub = principal.getFoldersByName(SUBCARPETA);
-      var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
-      var b64 = String(d.comprobante).split(',')[1];
-      var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'Comprobante - ' + d.nombre + '.jpg');
-      link = carpeta.createFile(blob).getUrl();
-    }
+    // Comprobante a Drive: carpeta principal > subcarpeta "Comprobantes"
+    var principal = DriveApp.getFolderById(CARPETA_ID);
+    var sub = principal.getFoldersByName(SUBCARPETA);
+    var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
+    var blob = Utilities.newBlob(Utilities.base64Decode(d.comprobante.split(',')[1]), 'image/jpeg', 'Comprobante - ' + d.nombre.replace(/[\\\/:*?"<>|]/g,'') + '.jpg');
+    var link = carpeta.createFile(blob).getUrl();
 
     var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
-    var rows = [[d.nombre,'Socio','-', '-', "'" + d.grupo, 'Revisar', d.comida, d.entrada, fecha, link || '-']];
-    (d.acompanantes || []).forEach(function(g){
-      rows.push([g.nombre,'Acompañante', "'" + g.whatsapp, d.nombre, "'" + d.grupo, 'No', g.comida, '-', fecha, '-']);
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), d.entrada, fecha, link]];
+    d.acompanantes.forEach(function(g){
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), "'" + d.grupo, 'No', safe_(g.comida), '-', fecha, '-']);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
     return out_({ok:true});
   }catch(err){
-    return out_({ok:false, error:String(err)});
+    console.error(err);
+    return out_({ok:false, error:'server'});
   }finally{
-    lock.releaseLock();
+    try{ lock.releaseLock(); }catch(e2){}
   }
 }
