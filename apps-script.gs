@@ -4,7 +4,7 @@
  * (Ejecutar como: Yo / Acceso: Cualquier usuario) y copiar la URL en index.html (ENDPOINT).
  */
 var HOJA = 'Inscripciones';
-var CARPETA = 'Comprobantes AVEIT';
+var CARPETA_ID = '1hXApqWOczSGfltFgT1J-hlt8-2U-WkVV'; // carpeta de Drive donde se guardan los comprobantes
 var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante'];
 
 function norm_(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim(); }
@@ -29,8 +29,7 @@ function doPost(e){
     // Comprobante a Drive
     var link = '';
     if(d.comprobante){
-      var it = DriveApp.getFoldersByName(CARPETA);
-      var carpeta = it.hasNext() ? it.next() : DriveApp.createFolder(CARPETA);
+      var carpeta = DriveApp.getFolderById(CARPETA_ID);
       var b64 = String(d.comprobante).split(',')[1];
       var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'Comprobante - ' + d.nombre + '.jpg');
       link = carpeta.createFile(blob).getUrl();
