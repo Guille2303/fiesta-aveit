@@ -51,7 +51,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .rule i{width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--champagne)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid rgba(220,195,145,.35)}
 .fact{padding:22px 10px;text-align:center;display:flex;flex-direction:column}
-.fact span{margin:14px 0 0!important}
+.fact span{order:-1;margin:0 0 14px!important}
 .fact b{flex:1;display:flex!important;align-items:center;justify-content:center}
 .fact+.fact{border-left:1px solid rgba(220,195,145,.35)}
 .fact b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,4.6vw,30px);line-height:1.15;color:var(--ivory)}
@@ -218,13 +218,13 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       <li>Máquina de peluches</li>
       <li>Candy bar</li>
       <li>Cotillón</li>
-      <li>Asador al aire libre</li>
-      <li>Mozos que sirven en el salón</li>
-      <li>Video de la noche</li>
-      <li>Diploma de mejor compañero</li>
-      <li>DJ</li>
-      <li>Souvenir</li>
+      <li class="extra" hidden>Asador al aire libre</li>
+      <li class="extra" hidden>Video de la noche</li>
+      <li class="extra" hidden>Diploma de mejor compañero</li>
+      <li class="extra" hidden>DJ</li>
+      <li class="extra" hidden>Souvenir</li>
     </ul>
+    <button type="button" class="btn-ghost" id="verMas" aria-expanded="false" style="margin-top:18px">Ver más</button>
     <p class="note">Estamos cerrando los detalles. Cualquier novedad la compartimos por WhatsApp.</p>
   </section>
 
@@ -351,6 +351,17 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
 
 
   <footer>AVEIT · UTN</footer>
+  <script>
+  (function(){
+    var b = document.getElementById('verMas'); if(!b) return;
+    b.addEventListener('click', function(){
+      var open = b.getAttribute('aria-expanded') === 'true';
+      Array.prototype.forEach.call(document.querySelectorAll('.prep .extra'), function(li){ li.hidden = open; });
+      b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      b.textContent = open ? 'Ver más' : 'Ver menos';
+    });
+  })();
+  </script>
   <canvas id="confetti" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
   <script>
   /* Confeti fino al entrar: papelitos dorados y marfil que caen despacio. */
