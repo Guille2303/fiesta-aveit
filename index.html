@@ -123,7 +123,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--champagne);background
 .guests{display:grid;gap:14px;margin-bottom:14px}
 .guest{border:1px solid rgba(220,195,145,.3);padding:20px 18px 6px;position:relative;background:rgba(245,237,225,.025)}
 .guest h3{font-size:20px;font-style:italic;color:var(--champagne);margin-bottom:16px}
-.guest .rm{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--mist);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px}
+.guest .rm{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;background:none;border:0;color:var(--mist);font:inherit;font-size:13px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:4px}
 .guest .rm:hover{color:var(--error)}
 .btn-ghost{background:none;border:1px solid var(--champagne);color:var(--champagne);font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;padding:13px 22px;cursor:pointer;transition:background .2s,color .2s}
 .btn-ghost:hover{background:var(--champagne);color:var(--night)}
@@ -456,7 +456,7 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
       var d = document.createElement('div'); d.className = 'guest'; d.dataset.i = idx;
       d.innerHTML =
         '<h3>Acompañante ' + (idx+1) + '</h3>' +
-        (guests.length > 1 ? '<button type="button" class="rm" data-rm="'+idx+'">Quitar</button>' : '') +
+        '<button type="button" class="rm" data-rm="'+idx+'">Quitar</button>' +
         '<div class="field" data-g="nombre"><label for="gn'+idx+'" class="req">Nombre y apellido</label>' +
         '<input type="text" id="gn'+idx+'" data-k="nombre" placeholder="Nombre de tu acompañante"><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="whatsapp"><label for="gw'+idx+'" class="req">WhatsApp</label>' +
@@ -479,7 +479,13 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
   });
   $('#guests').addEventListener('click', function(e){
     var rm = e.target.closest('[data-rm]'); if(!rm) return;
-    guests.splice(+rm.dataset.rm, 1); renderGuests();
+    guests.splice(+rm.dataset.rm, 1);
+    if(!guests.length){
+      guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
+      var no = $('input[name="acomp"][value="No"]'); if(no) no.checked = true;
+      $('#guestsWrap').hidden = true;
+    }
+    renderGuests();
   });
   $('#addGuest').addEventListener('click', function(){
     guests.push({nombre:'', whatsapp:'', comida:'', otra:''}); renderGuests();
