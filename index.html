@@ -529,6 +529,8 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
   }
 
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbyOAKIp26MJLThm6QOxUFtVD_gnrvGnN8DNfIbqSHbXUK5o1LQQoglWv6ANs1Wx_PIl/exec";
+  /* MODO_PRUEBA = true permite enviar muchas veces. Poner false antes de compartir el enlace. */
+  var MODO_PRUEBA = true;
   var KEY = 'aveit-inscripto';
   f.addEventListener('submit', async function(e){
     e.preventDefault();
@@ -537,17 +539,17 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
     var data = collect(), saved = false, dup = false;
     try{
       if(/^https:/.test(ENDPOINT)){
-        var res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({}, data, { comprobante: compData })) });
+        var res = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({}, data, { comprobante: compData, modoPrueba: MODO_PRUEBA })) });
         var j = await res.json();
         if(j.duplicate) dup = true; else if(j.ok) saved = true;
       }
     }catch(err){ saved = false; }
-    if(dup){ try{ localStorage.setItem(KEY,'1'); }catch(e){} f.hidden = true; $('#ya').classList.add('on'); return; }
-    if(saved){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+    if(dup){ if(!MODO_PRUEBA){ try{ localStorage.setItem(KEY,'1'); }catch(e){} } f.hidden = true; $('#ya').classList.add('on'); return; }
+    if(saved && !MODO_PRUEBA){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
     showDone(data, saved);
   });
   $('#copySummary').addEventListener('click', function(){ copyText($('#summary').textContent, this, 'Copiar resumen'); });
 
-  try{ if(localStorage.getItem('aveit-inscripto')){ f.hidden = true; $('#ya').classList.add('on'); } }catch(e){}
+  try{ if(!MODO_PRUEBA && localStorage.getItem('aveit-inscripto')){ f.hidden = true; $('#ya').classList.add('on'); } }catch(e){}
 })();
 </script>

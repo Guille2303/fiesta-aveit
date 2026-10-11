@@ -22,7 +22,7 @@ function doPost(e){
     // Una sola inscripción por socio: mismo nombre y apellido ya cargado como Socio.
     var filas = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,2).getValues() : [];
     var nuevo = norm_(d.nombre);
-    for(var i=0;i<filas.length;i++){
+    for(var i=0;i<filas.length && !d.modoPrueba;i++){
       if(filas[i][1] === 'Socio' && norm_(filas[i][0]) === nuevo) return out_({ok:false, duplicate:true});
     }
 
