@@ -5,8 +5,9 @@ Formulario de inscripción para la fiesta de AVEIT: viernes 4 de diciembre, en l
 ## Estructura
 - `index.html`: contenido de la página.
 - `css/styles.css`: estilos.
-- `js/app.js`: formulario (validación, comprobante, envío). La configuración está al principio del bloque "Configuración": `ENDPOINT`, `MODO_PRUEBA`.
-- `js/confetti.js`: confeti de entrada (se desactiva con "reducir movimiento").
+- `js/app.js`: formulario (validación, comprobante, envío). La configuración está en el bloque "Configuración": `ENDPOINT`, `MODO_PRUEBA`.
+- `gracias.html`, `css/gracias.css`, `js/gracias.js`: página que se abre al inscribirse (festejo, cuenta regresiva, resumen). `gracias.html#ya` es la versión para quien ya estaba anotado.
+- `js/confetti.js`: confeti de entrada y festejo de inscripción (se desactiva con "reducir movimiento").
 - `apps-script.gs`: script de Google que valida cada inscripción, la agrega a la hoja y guarda el comprobante en Drive.
 - `vercel.json`: encabezados de seguridad (CSP, X-Frame-Options, etc.).
 

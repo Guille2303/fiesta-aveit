@@ -71,11 +71,6 @@
 
     <div class="card">
 
-    <div class="done pt-8" id="ya" role="status">
-      <span class="eyebrow">Ya estás anotado/a</span>
-      <h2 class="mt-18">Ya completaste <em>tu inscripción</em></h2>
-      <p class="lead mt-20">El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.</p>
-    </div>
 
     <form id="f" novalidate autocomplete="on">
       <div class="hp" aria-hidden="true"><label for="web">No completar</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
@@ -162,19 +157,12 @@
       <p class="status warn" id="sendError" role="alert" hidden>No pudimos enviar tu inscripción. Revisá tu conexión y probá de nuevo. Si sigue fallando, avisanos por WhatsApp.</p>
     </form>
 
-    <div class="done" id="done" role="status">
-      <span class="eyebrow">Recibimos tu inscripción</span>
-      <h2 class="mt-18">Nos vemos el <em>4 de diciembre</em></h2>
-      <div class="summary" id="summary"></div>
-      <button type="button" class="btn-ghost" id="copySummary">Copiar resumen</button>
-      <p class="status" id="status"></p>
-    </div>
     </div>
   </details>
 
 
   <footer>AVEIT · UTN</footer>
-  <canvas id="confetti" aria-hidden="true"></canvas>
+  <canvas id="confetti" aria-hidden="true" data-auto="lluvia"></canvas>
 </div>
   <script src="js/app.js" defer></script>
   <script src="js/confetti.js" defer></script>

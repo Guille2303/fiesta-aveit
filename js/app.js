@@ -151,26 +151,9 @@
       acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra) }; }) : []
     };
   }
-  function summaryText(d){
-    var l = ['Inscripción Fiesta AVEIT · 4 de diciembre','Nombre: ' + d.nombre,'Grupo viajero: ' + d.grupo,'Entrada: ' + d.entrada,'Alimentación: ' + d.comida];
-    if(d.acompanante === 'Sí'){
-      l.push('Acompañantes (se pagan al secretario):');
-      d.acompanantes.forEach(function(g, i){ l.push('  ' + (i+1) + '. ' + g.nombre + ' · ' + g.whatsapp + ' · ' + g.comida); });
-    } else l.push('Acompañante: ' + (d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante'));
-    l.push('Primera cuota ($20.000): comprobante cargado');
-    return l.join('\n');
-  }
-
-  function showDone(d){
-    f.hidden = true; $('#ya').classList.remove('on');
-    var done = $('#done'); done.classList.add('on');
-    $('#summary').textContent = summaryText(d);
-    var st = $('#status');
-    st.className = 'status ok';
-    st.textContent = 'Tu inscripción quedó registrada. Revisamos tu comprobante y te confirmamos por WhatsApp.';
-    done.scrollIntoView({behavior:'smooth', block:'start'});
-  }
-  function showYa(){ f.hidden = true; $('#done').classList.remove('on'); $('#ya').classList.add('on'); $('#ya').scrollIntoView({behavior:'smooth', block:'start'}); }
+  var GRACIAS = 'gracias.html';
+  function irAGracias(d){ try{ sessionStorage.setItem('aveit-inscripcion', JSON.stringify(d)); }catch(e){} location.assign(GRACIAS); }
+  function irAYa(){ location.assign(GRACIAS + '#ya'); }
 
   /* Configuración */
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbyOAKIp26MJLThm6QOxUFtVD_gnrvGnN8DNfIbqSHbXUK5o1LQQoglWv6ANs1Wx_PIl/exec";
@@ -200,12 +183,11 @@
     try{
       result = await send(Object.assign({}, data, { comprobante: compData, modoPrueba: MODO_PRUEBA, web: $('#web').value }));
     }catch(err){ result = null; }
+    if(result && result.duplicate){ remember(); irAYa(); return; }
+    if(result && result.ok){ remember(); irAGracias(data); return; }
     sending = false; btn.disabled = false; btn.textContent = 'Confirmar inscripción';
-    if(result && result.duplicate){ remember(); showYa(); return; }
-    if(result && result.ok){ remember(); showDone(data); return; }
     var msg = $('#sendError'); msg.hidden = false; msg.scrollIntoView({behavior:'smooth', block:'center'});
   });
-  $('#copySummary').addEventListener('click', function(){ copyText($('#summary').textContent, this, 'Copiar resumen'); });
 
-  try{ if(!MODO_PRUEBA && localStorage.getItem(KEY)){ showYa(); } }catch(e){}
+  try{ if(!MODO_PRUEBA && localStorage.getItem(KEY)){ irAYa(); } }catch(e){}
 })();

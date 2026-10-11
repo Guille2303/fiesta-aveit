@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17080e">
+<meta name="robots" content="noindex">
+<title>Ya estás adentro · Fiesta AVEIT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2317080e'/%3E%3Cpath d='M32 10l6 16 16 6-16 6-6 16-6-16-16-6 16-6z' fill='%23dcc391'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/gracias.css">
+</head>
+<body>
+<main class="wrap gracias">
+  <div class="sello" aria-hidden="true">
+    <i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i>
+    <svg viewBox="0 0 120 120"><circle class="ring" cx="60" cy="60" r="54"/><path class="tick" d="M37 62l16 16 31-37"/></svg>
+  </div>
+
+  <span class="eyebrow aparece d1" id="g-eyebrow">Inscripción confirmada</span>
+  <h1 class="titulo" id="g-titulo"><span id="g-t1">¡Ya sos</span> <em id="g-t2">parte!</em></h1>
+  <p class="lead aparece d3" id="g-sub">Te esperamos el viernes 4 de diciembre en la sede.</p>
+
+  <div class="cuenta aparece d4" id="cuenta" hidden>
+    <b id="dias">0</b>
+    <span id="dias-txt">días para la fiesta</span>
+  </div>
+
+  <section class="bloque card aparece d5" aria-labelledby="t-sigue">
+    <span class="eyebrow">Lo que sigue</span>
+    <h2 id="t-sigue">Antes de la fiesta</h2>
+    <ul class="pasos">
+      <li><b>Revisamos tu comprobante.</b> Te confirmamos por WhatsApp cuando esté todo listo.</li>
+      <li id="paso-acomp" hidden><b>Tus acompañantes.</b> Su entrada se paga al secretario.</li>
+      <li><b>Elegí tu mejor outfit.</b> El dress code es elegante.</li>
+    </ul>
+  </section>
+
+  <section class="bloque card aparece d6" id="resumen" aria-labelledby="t-resumen" hidden>
+    <span class="eyebrow">Tu inscripción</span>
+    <h2 id="t-resumen">Resumen</h2>
+    <dl class="datos" id="datos"></dl>
+    <button type="button" class="btn-ghost" id="copiar">Copiar resumen</button>
+  </section>
+
+  <a class="btn-ghost aparece d7" href="index.html">Volver al inicio</a>
+</main>
+<canvas id="confetti" aria-hidden="true" data-auto="fiesta"></canvas>
+<script src="js/gracias.js" defer></script>
+<script src="js/confetti.js" defer></script>
+</body>
+</html>
