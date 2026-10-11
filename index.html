@@ -31,8 +31,8 @@
     <p class="lead">Una noche para los socios de AVEIT y sus acompañantes. <strong>Barra libre y comida libre incluidas.</strong> Anotate y pagá la primera cuota para asegurar el mejor precio.</p>
   </header>
 
-  <section class="block" aria-labelledby="t-prep">
-    <div class="sec-title"><span class="eyebrow">En preparación</span><h2 id="t-prep">Lo que viene</h2></div>
+  <details class="block">
+    <summary class="sec-title"><span class="eyebrow">En preparación</span><h2 id="t-prep">Lo que viene</h2></summary>
     <ul class="prep">
       <li>Cascada de chocolate</li>
       <li>Máquina de pochoclos</li>
@@ -47,10 +47,10 @@
     </ul>
     <button type="button" id="verMas" aria-expanded="false" class="btn-ghost mt-18">Ver más</button>
     <p class="note">Estamos cerrando los detalles. Cualquier novedad la compartimos por WhatsApp.</p>
-  </section>
+  </details>
 
-  <section class="block" aria-labelledby="t-precio">
-    <div class="sec-title"><span class="eyebrow">Entrada</span><h2 id="t-precio">Cuanto antes, mejor</h2></div>
+  <details class="block" open>
+    <summary class="sec-title"><span class="eyebrow">Entrada</span><h2 id="t-precio">Cuanto antes, mejor</h2></summary>
     <div class="prices">
       <div class="price best">
         <span class="tag">Preventa</span>
@@ -64,10 +64,10 @@
       </div>
     </div>
     <p class="cuotas">La entrada se paga en 3 cuotas de $20.000 aproximadamente. Si el presupuesto final sale menor, las cuotas restantes se ajustan a la baja.</p>
-  </section>
+  </details>
 
-  <section class="block" aria-labelledby="t-form">
-    <div class="sec-title"><span class="eyebrow">Inscripción</span><h2 id="t-form">Reservá tu lugar</h2></div>
+  <details class="block" open>
+    <summary class="sec-title"><span class="eyebrow">Inscripción</span><h2 id="t-form">Reservá tu lugar</h2></summary>
 
     <div class="card">
 
@@ -170,7 +170,7 @@
       <p class="status" id="status"></p>
     </div>
     </div>
-  </section>
+  </details>
 
 
   <footer>AVEIT · UTN</footer>
