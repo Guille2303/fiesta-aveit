@@ -10,7 +10,7 @@
   --gold-line:rgba(169,130,47,.38);
   --error:#b3261e;
   --ok:#2e6b3a;
-  --display:'Bodoni Moda','Didot','Playfair Display',Georgia,serif;
+  --display:'Playfair Display',Georgia,'Times New Roman',serif;
   --body:'Jost','Helvetica Neue',Arial,sans-serif;
   color-scheme:light;
 }
@@ -28,13 +28,13 @@ body{
 }
 .wrap{max-width:720px;margin:0 auto}
 .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-deep);font-weight:400}
-h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
 
 /* Hero */
 .hero{text-align:center;padding-block:64px 40px}
 .hero .eyebrow{display:block;margin-bottom:28px}
 .hero h1{font-size:clamp(46px,11vw,92px);line-height:.98;letter-spacing:-.01em;font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0}
-.hero h1 em{display:block;font-style:italic;font-weight:400;color:var(--gold);background:linear-gradient(100deg,#7d5f18,#b58a28 50%,#8f6c1e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 em{display:block;font-style:italic;font-weight:500;color:var(--gold);background:linear-gradient(100deg,#7d5f18,#b58a28 50%,#8f6c1e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .rule{display:flex;align-items:center;gap:16px;margin:36px auto;max-width:420px;color:var(--gold-deep)}
 .rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
 .rule::after{background:linear-gradient(270deg,transparent,var(--gold))}
@@ -44,7 +44,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .fact span{order:-1;margin:0 0 14px!important}
 .fact b{flex:1;display:flex!important;align-items:center;justify-content:center}
 .fact+.fact{border-left:1px solid rgba(169,130,47,.35)}
-.fact b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,4.6vw,30px);line-height:1.15;color:var(--ink)}
+.fact b{display:block;font-family:var(--display);font-weight:500;font-size:clamp(20px,4.6vw,30px);line-height:1.15;color:var(--ink)}
 .fact span{display:block;margin-top:6px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-deep)}
 .lead{font-size:18px;color:var(--ink-soft);max-width:540px;margin:32px auto 0;text-align:center}
 .lead strong{color:var(--ink);font-weight:400}
