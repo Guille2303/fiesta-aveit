@@ -1,5 +1,5 @@
 /*
- * Confeti dorado y marfil. Dos efectos:
+ * Confeti dorado. Dos efectos:
  *  - lluvia: papelitos que caen despacio (entrada de la página)
  *  - fiesta: cañones desde las dos esquinas de abajo y después lluvia (inscripción confirmada)
  * Se activa solo según data-auto del canvas (#confetti). Se desactiva con "reducir movimiento".
@@ -11,7 +11,7 @@
   try{ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ cv.remove(); return; } }catch(e){}
 
   var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var COLORES = ['#dcc391','#f5ede1','#c9a96a','#e9d9b5','#a8936a','#7a2a42'];
+  var COLORES = ['#d8b24a','#c9a24a','#e6c86e','#b8913f','#f0dc9a','#a9822f'];
   var piezas = [], corriendo = false, ultimo = 0, pendientes = 0;
 
   function medir(){ W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
