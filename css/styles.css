@@ -2,10 +2,10 @@
 :root{
   --bg:#fffdf8;            /* blanco cálido */
   --cream:#f8f0dd;         /* crema de las tarjetas */
-  --ink:#2b2314;           /* texto principal */
-  --ink-soft:#6b5d45;      /* texto secundario */
+  --ink:#1f180b;           /* texto principal */
+  --ink-soft:#52452c;      /* texto secundario */
   --gold:#a9822f;          /* dorado: títulos grandes, marcas, bordes */
-  --gold-deep:#7d5f18;     /* dorado oscuro: textos chicos (contraste AA) */
+  --gold-deep:#6b4f0f;     /* dorado oscuro: textos chicos (contraste AA) */
   --gold-bright:#d8b24a;   /* dorado brillante: botones, destellos */
   --gold-line:rgba(169,130,47,.38);
   --error:#b3261e;
@@ -21,7 +21,7 @@ img{max-width:100%}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--ink);
-  font-family:var(--body);font-weight:300;font-size:16px;line-height:1.6;
+  font-family:var(--body);font-weight:400;font-size:16px;line-height:1.6;
   padding-inline:20px;padding-block:0 80px;
   background-image:radial-gradient(900px 520px at 50% -120px,rgba(216,178,74,.2),transparent 70%);
   background-repeat:no-repeat;
@@ -34,7 +34,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .hero{text-align:center;padding-block:64px 40px}
 .hero .eyebrow{display:block;margin-bottom:28px}
 .hero h1{font-size:clamp(46px,11vw,92px);line-height:.98;letter-spacing:-.01em;font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0}
-.hero h1 em{display:block;font-style:italic;font-weight:400;color:var(--gold);background:linear-gradient(100deg,#8f6c1e,#d8b24a 48%,#a9822f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero h1 em{display:block;font-style:italic;font-weight:400;color:var(--gold);background:linear-gradient(100deg,#7d5f18,#b58a28 50%,#8f6c1e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .rule{display:flex;align-items:center;gap:16px;margin:36px auto;max-width:420px;color:var(--gold-deep)}
 .rule::before,.rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
 .rule::after{background:linear-gradient(270deg,transparent,var(--gold))}
@@ -86,7 +86,7 @@ input[type=text],input[type=email],input[type=tel],textarea,select{
 textarea{resize:vertical;min-height:84px}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 select option{background:#fff;color:var(--ink)}
-input::placeholder,textarea::placeholder{color:rgba(107,93,69,.55)}
+input::placeholder,textarea::placeholder{color:rgba(82,69,44,.6)}
 input:focus,textarea:focus,select:focus{border-color:var(--gold);background:#fffaf0}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .err{color:var(--error);font-size:14px;margin:0;min-height:0}
