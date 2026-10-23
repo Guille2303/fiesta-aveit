@@ -101,12 +101,12 @@
         '<select id="gc'+idx+'" data-k="comida"><option value="">Elegí una opción</option>' +
         OPCIONES.map(function(o){ return '<option>'+o+'</option>'; }).join('') +
         '</select><p class="err" aria-live="polite"></p></div>' +
+        '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
+        '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
         '<option value="Contado">Pago contado</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
-        '</select><p class="err" aria-live="polite"></p></div>' +
-        '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
-        '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>';
+        '</select><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
       ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
     });
