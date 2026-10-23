@@ -61,14 +61,20 @@ h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
 .note{font-size:14px;color:var(--ink-soft);margin-top:14px}
 
 /* Pricing */
-.prices{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .price{padding:28px 24px;border:1px solid rgba(169,130,47,.35);display:flex;flex-direction:column;gap:6px;min-width:0}
 .price.best{background:linear-gradient(160deg,rgba(169,130,47,.14),rgba(169,130,47,.03));border-color:var(--gold)}
 .price .tag{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-deep)}
-.price .amt{font-family:var(--display);font-size:clamp(40px,9vw,56px);line-height:1.05;font-variant-numeric:tabular-nums lining-nums}
+.price .amt{font-family:var(--display);font-size:clamp(36px,8vw,48px);line-height:1.05;font-variant-numeric:tabular-nums lining-nums}
 .price .amt small{font-size:.38em;color:var(--ink-soft);font-family:var(--body);letter-spacing:.04em}
 .price p{margin:6px 0 0;color:var(--ink-soft);font-size:15px}
 .price p b{color:var(--ink);font-weight:400}
+.limites{margin-top:22px;border:1px solid rgba(169,130,47,.35);padding:22px 22px 8px;background:rgba(255,255,255,.55)}
+.limites ol{list-style:none;margin:14px 0 0;padding:0}
+.limites li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(169,130,47,.2)}
+.limites .n{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;font-family:var(--display);font-size:14px;color:var(--gold-deep)}
+.limites .t{color:var(--ink-soft)}
+.limites b{font-family:var(--display);font-weight:500;font-size:18px;color:var(--ink);text-align:right}
 .cuotas{margin-top:16px;font-size:15px;color:var(--ink-soft);border-left:1px solid var(--gold);padding-left:16px}
 
 /* Form */
@@ -151,6 +157,7 @@ footer{margin-top:64px;text-align:center;font-size:12px;letter-spacing:.3em;text
   .fact+.fact{border-left:0;border-top:1px solid rgba(169,130,47,.35)}
   .prep{grid-template-columns:1fr}
   .prices{grid-template-columns:1fr}
+  .limites{padding:18px 16px 6px}
   .row2{grid-template-columns:1fr}
   .choices.two{grid-template-columns:1fr}
   .sec-title{flex-direction:column;gap:4px}
