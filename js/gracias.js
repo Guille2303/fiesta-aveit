@@ -11,15 +11,15 @@
   try{ reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
   // Texto según el caso
+  var primerNombre = d && d.nombre ? String(d.nombre).trim().split(/\s+/)[0] : '';
   if(ya){
     $('#g-eyebrow').textContent = 'Ya estabas anotado/a';
     $('#g-t1').textContent = 'Tu lugar ya está';
     $('#g-t2').textContent = 'reservado';
     $('#g-sub').textContent = 'El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.';
-    $('#g-titulo').style.whiteSpace = 'normal';
     var cv = $('#confetti'); if(cv) cv.remove();          // sin festejo: ya lo vivió
   } else {
-    $('#g-sub').textContent = 'Reservá el outfit, avisale a tus amigos y nos vemos en diciembre.';
+    $('#g-sub').textContent = (primerNombre ? 'Gracias, ' + primerNombre + '. ' : '') + 'Te esperamos el viernes 4 de diciembre en la sede.';
   }
   document.title = (ya ? 'Tu lugar está reservado' : 'Ya estás adentro') + ' · Fiesta AVEIT';
 

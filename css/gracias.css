@@ -14,7 +14,7 @@
 .chispa:nth-child(5){bottom:16%;left:-22px;animation-delay:2s}
 .chispa:nth-child(6){top:8%;left:-12px;animation-delay:2.5s;width:6px;height:6px}
 
-.titulo{font-size:clamp(30px,8.8vw,84px);white-space:nowrap;text-wrap:balance;line-height:1;margin:18px 0 0;letter-spacing:-.01em;font-variant-ligatures:none}
+.titulo{font-size:clamp(36px,11vw,84px);text-wrap:balance;line-height:1;margin:18px 0 0;letter-spacing:-.01em;font-variant-ligatures:none}
 .titulo em{font-style:italic;color:var(--gold)}
 .titulo .l{display:inline-block;opacity:0;transform:translateY(.5em) rotate(5deg);animation:subir .8s cubic-bezier(.2,.9,.25,1) forwards;animation-delay:calc(var(--i) * 55ms + 450ms)}
 .titulo .esp{display:inline-block;width:.28em}

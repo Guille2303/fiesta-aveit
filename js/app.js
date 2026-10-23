@@ -24,12 +24,7 @@
     var done = function(ok){ if(btn){ btn.textContent = ok ? 'Copiado' : 'Copiá manualmente'; setTimeout(function(){ btn.textContent = label; }, 2000); } };
     try{ navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); }catch(e){ done(false); }
   }
-  var copyTimer = null;
-  $('#copyAlias').addEventListener('click', function(){
-    copyText('aveit.mp', this, 'Copiar');
-    var m = $('#copyMsg'); m.textContent = 'Copiado. Ahora viene la parte en la que tu banco te pregunta si estás seguro.'; m.classList.add('on');
-    clearTimeout(copyTimer); copyTimer = setTimeout(function(){ m.classList.remove('on'); }, 5000);
-  });
+  $('#copyAlias').addEventListener('click', function(){ copyText('aveit.mp', this, 'Copiar'); });
 
   function val(name){ var c = $('input[name="'+name+'"]:checked', f); return c ? c.value : ''; }
   function setErr(key, msg){
