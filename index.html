@@ -29,6 +29,7 @@
       <div class="fact"><b>Elegante</b><span>Dress code</span></div>
     </div>
     <p class="lead">Una noche para los socios de AVEIT y sus acompañantes. <strong>Barra libre y comida incluida.</strong> <strong>Vení a brillar con nosotros</strong>, va a ser una noche inolvidable!!</p>
+    <p class="chiste">Vení a despedir el año como corresponde. La dignidad queda a criterio de cada uno.</p>
   </header>
 
   <details class="block">
@@ -39,9 +40,9 @@
       <li><span class="emo" aria-hidden="true">🍬</span>Candy bar</li>
       <li><span class="emo" aria-hidden="true">🎉</span>Cotillón</li>
       <li><span class="emo" aria-hidden="true">🥩</span>Asador al aire libre</li>
-      <li class="extra" hidden><span class="emo" aria-hidden="true">🎬</span>Video de la noche</li>
-      <li class="extra" hidden><span class="emo" aria-hidden="true">🎓</span>Diploma de mejor compañero</li>
-      <li class="extra" hidden><span class="emo" aria-hidden="true">🎧</span>DJ</li>
+      <li class="extra" hidden><span class="emo" aria-hidden="true">🎬</span><span class="txt">Video de la noche<small class="gracia">Si salís mal, fue a propósito.</small></span></li>
+      <li class="extra" hidden><span class="emo" aria-hidden="true">🏅</span><span class="txt">Diploma de mejor compañero<small class="gracia">Se aceptan sobornos.</small></span></li>
+      <li class="extra" hidden><span class="emo" aria-hidden="true">🎤</span><span class="txt">DJ<small class="gracia">Las solicitudes de canciones serán ignoradas con cariño.</small></span></li>
       <li class="extra" hidden><span class="emo" aria-hidden="true">🫣</span>Sector chape</li>
       <li class="extra" hidden><span class="emo" aria-hidden="true">🥂</span>La mejor fiesta de AVEITTT</li>
     </ul>
@@ -55,16 +56,19 @@
         <span class="tag">Pago contado</span>
         <div class="amt">$50.000</div>
         <p>Pagás todo junto y te llevás <b>las 3ras Olimpiadas gratis</b>.</p>
+        <small class="gracia">Una preocupación menos para tu yo del futuro.</small>
       </div>
       <div class="price">
         <span class="tag">3 cuotas · primera en octubre</span>
         <div class="amt">$60.000</div>
         <p>Pagás la <b>primera cuota de $20.000</b> ahora y el resto en las fechas límite.</p>
+        <small class="gracia">Pagás de a poquito, llorás de a poquito.</small>
       </div>
       <div class="price">
         <span class="tag">2 cuotas · desde noviembre</span>
         <div class="amt">$70.000</div>
         <p>Pagás en dos cuotas 🧂</p>
+        <small class="gracia">Menos cuotas, más paz mental. O eso intentamos creer.</small>
       </div>
     </div>
     <div class="limites">
@@ -101,7 +105,7 @@
       <fieldset class="field" data-f="entrada">
         <legend class="req">¿A qué hora querés entrar?</legend>
         <div class="choices two">
-          <label><input type="radio" name="entrada" value="Desde el inicio"><span class="mark"></span><span>Desde el inicio (21:30)<small>Para los que no se quieren perder nada 🔥</small></span></label>
+          <label><input type="radio" name="entrada" value="Desde el inicio"><span class="mark"></span><span>Desde el inicio (21:00)<small>Para los que no se quieren perder nada 🔥</small></span></label>
           <label><input type="radio" name="entrada" value="Desde las 00:00"><span class="mark"></span><span>Desde las 00:00<small>Llegás para la segunda parte de la fiesta. Entrada triunfal garantizada 😎</small></span></label>
         </div>
         <p class="err" aria-live="polite"></p>
@@ -164,6 +168,7 @@
           <dt>Alias</dt>
           <dd><span id="payAlias">aveit.mp</span><button type="button" class="copy" id="copyAlias">Copiar</button></dd>
         </dl>
+        <p class="copy-msg" id="copyMsg" role="status" aria-live="polite"></p>
       </div>
 
       <div class="field" data-f="comp">

@@ -7,6 +7,7 @@
   --gold:#a9822f;          /* dorado: títulos grandes, marcas, bordes */
   --gold-deep:#6b4f0f;     /* dorado oscuro: textos chicos (contraste AA) */
   --gold-bright:#d8b24a;   /* dorado brillante: botones, destellos */
+  --gold-soft:#9a7524;
   --gold-line:rgba(169,130,47,.38);
   --error:#b3261e;
   --ok:#2e6b3a;
@@ -203,3 +204,12 @@ summary.sec-title:focus-visible{outline:2px solid var(--gold);outline-offset:6px
 
 /* Franja dorada superior */
 body::before{content:"";display:block;height:6px;margin-inline:-20px;background:linear-gradient(90deg,#a9822f,#e6c86e 50%,#a9822f)}
+
+/* Humor en los detalles */
+.chiste{max-width:540px;margin:14px auto 0;text-align:center;font-size:15px;font-style:italic;color:var(--gold-soft)}
+.gracia{display:block;margin-top:5px;font-size:13px;line-height:1.4;font-style:italic;color:var(--gold-soft)}
+.prep .txt{display:block;min-width:0}
+.price .gracia{margin-top:8px}
+.copy-msg{margin:6px 0 0;min-height:40px;font-size:13px;line-height:1.45;font-style:italic;color:var(--gold-soft);opacity:0;transition:opacity .35s ease}
+.copy-msg.on{opacity:1}
+.pay{padding-bottom:12px}

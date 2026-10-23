@@ -11,21 +11,21 @@
   try{ reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
   // Texto según el caso
-  var primerNombre = d && d.nombre ? String(d.nombre).trim().split(/\s+/)[0] : '';
   if(ya){
     $('#g-eyebrow').textContent = 'Ya estabas anotado/a';
     $('#g-t1').textContent = 'Tu lugar ya está';
     $('#g-t2').textContent = 'reservado';
     $('#g-sub').textContent = 'El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.';
+    $('#g-titulo').style.whiteSpace = 'normal';
     var cv = $('#confetti'); if(cv) cv.remove();          // sin festejo: ya lo vivió
   } else {
-    $('#g-sub').textContent = (primerNombre ? 'Gracias, ' + primerNombre + '. ' : '') + 'Te esperamos el viernes 4 de diciembre en la sede.';
+    $('#g-sub').textContent = 'Reservá el outfit, avisale a tus amigos y nos vemos en diciembre.';
   }
   document.title = (ya ? 'Tu lugar está reservado' : 'Ya estás adentro') + ' · Fiesta AVEIT';
 
   // Título letra por letra
   function letras(el, offset){
-    var texto = el.textContent; el.textContent = '';
+    var texto = Array.from(el.textContent); el.textContent = '';
     for(var i = 0; i < texto.length; i++){
       var s = document.createElement('span');
       if(texto[i] === ' '){ s.className = 'esp'; }
@@ -39,8 +39,8 @@
   h1.setAttribute('aria-label', $('#g-t1').textContent + ' ' + $('#g-t2').textContent);
   var n1 = letras($('#g-t1'), 0); letras($('#g-t2'), n1 + 2);
 
-  // Cuenta regresiva hasta las 00:00 (hora de Argentina) del 4 de diciembre de 2026
-  var META = Date.UTC(2026, 11, 4, 3, 0, 0);
+  // Cuenta regresiva hasta las 21:00 (hora de Argentina) del 4 de diciembre de 2026
+  var META = Date.UTC(2026, 11, 5, 0, 0, 0);
   var cuenta = $('#cuenta');
   function dos(n){ return n < 10 ? '0' + n : String(n); }
   function partes(ms){
