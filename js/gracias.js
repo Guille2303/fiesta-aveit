@@ -21,7 +21,7 @@
   } else {
     $('#g-sub').textContent = 'Empezá a preparar el outfit, avisale a tus amigos y nos vemos en diciembre.';
   }
-  document.title = (ya ? 'Tu lugar está reservado' : 'Ya estás adentro') + ' · Fiesta AVEIT';
+  document.title = (ya ? 'Tu lugar está reservado' : 'Ya sos parte') + ' · Fiesta AVEIT';
 
   // Título letra por letra
   function letras(el, offset){
