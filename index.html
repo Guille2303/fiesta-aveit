@@ -94,7 +94,7 @@
         <div class="field" data-f="grupo">
           <label for="grupo" class="req">Grupo viajero</label>
           <input type="text" id="grupo" name="grupo" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Ej: 67">
-          <p class="hint">Número de tu grupo, hasta 2 dígitos. Tus futuros compañeros de aventura 🌍</p>
+          <p class="hint">Número de tu grupo, hasta 2 dígitos.</p>
           <p class="err" aria-live="polite"></p>
         </div>
       </div>
@@ -133,13 +133,12 @@
           <option value="3 cuotas">3 cuotas</option>
           <option value="2 cuotas">2 cuotas</option>
         </select>
-        <p class="hint">Mirá los precios en la sección Entrada y elegí tranqui: tu billetera te escucha 😉</p>
         <p class="err" aria-live="polite"></p>
       </div>
 
       <fieldset class="field" data-f="acomp">
         <legend class="req">¿Venís con acompañante?</legend>
-        <p class="hint">Pueden ser varios. Si todavía no lo sabés, lo definimos más adelante (y sí, vale el que se suma a último momento 😅).</p>
+        <p class="hint">Pueden ser varios. Si todavía no lo sabés, lo definimos más adelante.</p>
         <div class="choices">
           <label><input type="radio" name="acomp" value="Sí"><span class="mark"></span><span>Sí, voy con acompañante</span></label>
           <label><input type="radio" name="acomp" value="No"><span class="mark"></span><span>No, voy solo/a</span></label>
@@ -149,7 +148,7 @@
       </fieldset>
 
       <div id="guestsWrap" hidden>
-        <p class="hint mb-14">Elegí también cómo paga cada acompañante. Que nadie se quede sin brindar 🥂</p>
+        <p class="hint mb-14">Elegí también cómo paga cada acompañante. Mientras más, mejor 🎉</p>
         <div class="guests" id="guests"></div>
         <button type="button" class="btn-ghost" id="addGuest">+ Agregar acompañante</button>
         <div class="spacer-34"></div>
@@ -159,9 +158,9 @@
 
       <div class="pay">
         <span class="eyebrow">Resumen de lo que transferís hoy</span>
-        <ul class="resumen-pago" id="payLista"><li class="vacio">Elegí cómo vas a pagar y te hacemos la cuenta 🧮</li></ul>
+        <ul class="resumen-pago" id="payLista"><li class="vacio">Elegí cómo vas a pagar para ver el total.</li></ul>
         <div class="total-row"><span>Total</span><div class="total" id="payTotal">$0</div></div>
-        <p class="hint mt-8">Hacé una sola transferencia por el total y subí el comprobante abajo. Prometemos no mirar tu saldo 👀</p>
+        <p class="hint mt-8">Hacé una sola transferencia por el total y subí el comprobante abajo.</p>
         <dl>
           <dt>Alias</dt>
           <dd><span id="payAlias">aveit.mp</span><button type="button" class="copy" id="copyAlias">Copiar</button></dd>
@@ -173,7 +172,7 @@
         <div class="upload">
           <input type="file" id="comp" accept="image/*">
           <img id="compPrev" alt="Vista previa del comprobante" hidden>
-          <span class="fname" id="compName">Subí una captura o foto del comprobante. Sin comprobante no hay brindis 🥂</span>
+          <span class="fname" id="compName">Subí una captura o foto del comprobante.</span>
           <label for="comp" class="btn-ghost pick" id="compBtn">Subir comprobante</label>
         </div>
         <p class="err" aria-live="polite"></p>

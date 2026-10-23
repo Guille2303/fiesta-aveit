@@ -136,7 +136,7 @@
     }
     ul.textContent = '';
     if(!items.length){
-      var v = document.createElement('li'); v.className = 'vacio'; v.textContent = 'Elegí cómo vas a pagar y te hacemos la cuenta 🧮'; ul.appendChild(v);
+      var v = document.createElement('li'); v.className = 'vacio'; v.textContent = 'Elegí cómo vas a pagar para ver el total.'; ul.appendChild(v);
     }
     items.forEach(function(it){
       total += it[1];
