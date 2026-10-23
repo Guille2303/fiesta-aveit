@@ -86,7 +86,7 @@
 
   // Resumen
   if(d){
-    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Entrada', d.entrada], ['Alimentación', d.comida]];
+    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Entrada', 'Desde las 21:00'], ['Alimentación', d.comida]];
     if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
       filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + (g.plan ? ', ' + g.plan : '') + ')'; }).join(', ')]);
       $('#paso-acomp').hidden = false;

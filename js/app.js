@@ -157,10 +157,9 @@
 
   function validate(){
     var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
-    ['nombre','grupo','entrada','comida','comidaOtra','acomp','plan','comp'].forEach(function(k){ setErr(k,''); });
+    ['nombre','grupo','comida','comidaOtra','acomp','plan','comp'].forEach(function(k){ setErr(k,''); });
     if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
     if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
-    if(!val('entrada')) bad('entrada','Elegí a qué hora querés entrar.');
     if(!val('comida')) bad('comida','Elegí una opción.');
     if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
     if(!val('acomp')) bad('acomp','Elegí una opción.');
@@ -188,7 +187,7 @@
     return {
       nombre: $('#nombre').value.trim(),
       grupo: $('#grupo').value,
-      entrada: val('entrada'),
+      entrada: 'Desde el inicio', // única entrada: desde las 21:00
       comida: foodOf(val('comida'), $('#comidaOtra').value),
       plan: $('#plan').value,
       acompanante: ac,
