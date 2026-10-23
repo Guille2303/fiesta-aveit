@@ -1,3 +1,17 @@
+// Humor escondido: al tocar Video, Diploma o DJ aparece una frase debajo (vuelve a tocar para ocultarla)
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.prep .tap'), function(li){
+    function alternar(){
+      var txt = li.querySelector('.txt'), cur = txt.querySelector('.gracia');
+      if(cur){ cur.remove(); li.setAttribute('aria-expanded', 'false'); return; }
+      var s = document.createElement('small'); s.className = 'gracia'; s.textContent = li.getAttribute('data-gracia');
+      txt.appendChild(s); li.setAttribute('aria-expanded', 'true');
+    }
+    li.addEventListener('click', alternar);
+    li.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); alternar(); } });
+  });
+})();
+
 (function(){
   var b = document.getElementById('verMas'); if(!b) return;
   b.addEventListener('click', function(){
