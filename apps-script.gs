@@ -14,6 +14,7 @@ var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viaje
 var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
 var MAX_ACOMPANANTES = 10;
+var HORA_ENTRADA = '21h'; // horario de entrada que se guarda para todos
 // Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
 var PLANES = { 'Contado': {total: 50000, hoy: 50000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 70000, hoy: 35000} };
 var MAX_COMPROBANTE = 400000; // caracteres del data URL
@@ -95,12 +96,14 @@ function doPost(e){
     var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
     // Montos en pesos (número). Estado "Revisar": lo confirma el secretario.
     var pS = PLANES[d.plan];
-    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), d.entrada, fecha, link, d.plan, pS.hoy, pS.total - pS.hoy]];
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), HORA_ENTRADA, fecha, link, d.plan, pS.hoy, pS.total - pS.hoy]];
     d.acompanantes.forEach(function(g){
       var pG = PLANES[g.plan];
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), '-', fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), HORA_ENTRADA, fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
+    // Monto pagado y Deuda (columnas L y M) con signo pesos
+    sh.getRange(2, 12, Math.max(sh.getMaxRows() - 1, 1), 2).setNumberFormat('"$"#,##0');
     return out_({ok:true});
   }catch(err){
     console.error(err);
