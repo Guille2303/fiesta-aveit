@@ -11,15 +11,15 @@
   try{ reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
   // Texto según el caso
-  var primerNombre = d && d.nombre ? String(d.nombre).trim().split(/\s+/)[0] : '';
   if(ya){
     $('#g-eyebrow').textContent = 'Ya estabas anotado/a';
     $('#g-t1').textContent = 'Tu lugar ya está';
     $('#g-t2').textContent = 'reservado';
     $('#g-sub').textContent = 'El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.';
+    $('#g-titulo').style.whiteSpace = 'normal';
     var cv = $('#confetti'); if(cv) cv.remove();          // sin festejo: ya lo vivió
   } else {
-    $('#g-sub').textContent = (primerNombre ? 'Gracias, ' + primerNombre + '. ' : '') + 'Te esperamos el viernes 4 de diciembre en la sede.';
+    $('#g-sub').textContent = 'Empezá a preparar el outfit, avisale a tus amigos y nos vemos en diciembre.';
   }
   document.title = (ya ? 'Tu lugar está reservado' : 'Ya estás adentro') + ' · Fiesta AVEIT';
 
@@ -86,10 +86,9 @@
 
   // Resumen
   if(d){
-    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Entrada', 'Desde las 21:00'], ['Alimentación', d.comida]];
+    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Horario de entrada', '21h'], ['Alimentación', d.comida]];
     if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
       filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + (g.plan ? ', ' + g.plan : '') + ')'; }).join(', ')]);
-      $('#paso-acomp').hidden = false;
     } else {
       filas.push(['Acompañante', d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante']);
     }
