@@ -84,7 +84,7 @@
         '</select><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
-        '<option value="Contado">Pago contado · $50.000</option><option value="3 cuotas">3 cuotas · $60.000</option><option value="2 cuotas">2 cuotas · $70.000</option>' +
+        '<option value="Contado">Pago contado</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
         '</select><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>';
@@ -126,7 +126,7 @@
   // Arma el resumen de lo que se transfiere hoy: socio + cada acompañante
   function resumenPago(){
     var ul = $('#payLista'), total = 0, items = [];
-    var ps = val('plan');
+    var ps = $('#plan').value;
     if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total]);
     if(val('acomp') === 'Sí'){
       guests.forEach(function(g, i){
@@ -146,7 +146,7 @@
     });
     $('#payTotal').textContent = plata(total);
   }
-  $$('input[name="plan"]').forEach(function(i){ i.addEventListener('change', function(){ setErr('plan',''); resumenPago(); }); });
+  $('#plan').addEventListener('change', function(){ setErr('plan',''); resumenPago(); });
   $('#guests').addEventListener('input', function(e){ if(e.target.dataset.k === 'nombre') resumenPago(); });
 
   function validate(){
@@ -158,7 +158,7 @@
     if(!val('comida')) bad('comida','Elegí una opción.');
     if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
     if(!val('acomp')) bad('acomp','Elegí una opción.');
-    if(!val('plan')) bad('plan','Elegí en cuántas cuotas vas a pagar.');
+    if(!$('#plan').value) bad('plan','Elegí en cuántas cuotas vas a pagar.');
     if(val('acomp') === 'Sí'){
       $$('.guest').forEach(function(d, idx){
         var g = guests[idx];
@@ -184,7 +184,7 @@
       grupo: $('#grupo').value,
       entrada: val('entrada'),
       comida: foodOf(val('comida'), $('#comidaOtra').value),
-      plan: val('plan'),
+      plan: $('#plan').value,
       acompanante: ac,
       acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra), plan: g.plan }; }) : []
     };

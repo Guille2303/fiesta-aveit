@@ -125,6 +125,17 @@
         <p class="err" aria-live="polite"></p>
       </div>
 
+      <div class="field" data-f="plan">
+        <label for="plan" class="req">Pago</label>
+        <select id="plan" name="plan">
+          <option value="">Elegí una opción</option>
+          <option value="Contado">Pago contado</option>
+          <option value="3 cuotas">3 cuotas</option>
+          <option value="2 cuotas">2 cuotas</option>
+        </select>
+        <p class="err" aria-live="polite"></p>
+      </div>
+
       <fieldset class="field" data-f="acomp">
         <legend class="req">¿Venís con acompañante?</legend>
         <p class="hint">Pueden ser varios. Si todavía no lo sabés, lo definimos más adelante.</p>
@@ -143,17 +154,7 @@
         <div class="spacer-34"></div>
       </div>
 
-      <div class="sec-title mt-20"><span class="eyebrow">Pago</span><h2>Tu pago de hoy</h2></div>
-
-      <fieldset class="field" data-f="plan">
-        <legend class="req">¿En cuántas cuotas vas a pagar vos?</legend>
-        <div class="choices">
-          <label><input type="radio" name="plan" value="Contado"><span class="mark"></span><span>Pago contado · $50.000<small>Pagás todo hoy e incluye las 3ras Olimpiadas gratis.</small></span></label>
-          <label><input type="radio" name="plan" value="3 cuotas"><span class="mark"></span><span>3 cuotas · $60.000<small>Hoy pagás la primera cuota de $20.000.</small></span></label>
-          <label><input type="radio" name="plan" value="2 cuotas"><span class="mark"></span><span>2 cuotas · $70.000<small>Hoy pagás la primera cuota de $35.000.</small></span></label>
-        </div>
-        <p class="err" aria-live="polite"></p>
-      </fieldset>
+      <div class="sec-title mt-20"><span class="eyebrow">Último paso</span><h2>Pago</h2></div>
 
       <div class="pay">
         <span class="eyebrow">Resumen de lo que transferís hoy</span>
