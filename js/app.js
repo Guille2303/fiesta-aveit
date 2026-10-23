@@ -129,10 +129,9 @@
     var ps = $('#plan').value;
     if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total]);
     if(val('acomp') === 'Sí'){
-      guests.forEach(function(g){
-        // Aparece recién cuando el acompañante tiene todos sus datos cargados
-        var completo = g.nombre.trim() && g.whatsapp.replace(/\D/g,'').length >= 8 && g.comida && (g.comida !== 'Otra' || g.otra.trim()) && g.plan;
-        if(completo) items.push([g.nombre.trim() + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
+      guests.forEach(function(g, i){
+        // Apenas elige las cuotas ya figura (con "Acompañante N"); cuando carga el nombre, se reemplaza por ese nombre
+        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante ' + (i+1)) + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
       });
     }
     ul.textContent = '';
