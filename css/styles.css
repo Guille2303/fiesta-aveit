@@ -207,7 +207,7 @@ body::before{content:"";display:block;height:6px;margin-inline:-20px;background:
 
 /* Humor en los detalles */
 .chiste{max-width:540px;margin:14px auto 0;text-align:center;font-size:15px;font-style:italic;color:var(--gold-soft)}
-.gracia{display:block;margin-top:5px;font-size:13px;line-height:1.4;font-style:italic;color:var(--gold-soft)}
+.gracia{display:block;margin-top:10px;font-size:13px;line-height:1.4;font-style:italic;color:var(--gold-soft)}
 .prep .txt{display:block;min-width:0}
 .price .gracia{margin-top:8px}
 .copy-msg{margin:6px 0 0;min-height:40px;font-size:13px;line-height:1.45;font-style:italic;color:var(--gold-soft);opacity:0;transition:opacity .35s ease}
