@@ -9,11 +9,13 @@
 var HOJA = 'Inscripciones';
 var CARPETA_ID = '1hXApqWOczSGfltFgT1J-hlt8-2U-WkVV'; // carpeta principal de Drive
 var SUBCARPETA = 'Comprobantes'; // se crea adentro de la principal si no existe
-var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante'];
+var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante','Modalidad de pago','Monto pagado','Deuda'];
 
 var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
 var MAX_ACOMPANANTES = 10;
+// Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
+var PLANES = { 'Contado': {total: 50000, hoy: 50000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 70000, hoy: 35000} };
 var MAX_COMPROBANTE = 400000; // caracteres del data URL
 
 // ---------- utilidades ----------
@@ -36,7 +38,8 @@ function validar_(d){
   var grupo = String(d.grupo == null ? '' : d.grupo);
   var entrada = txt_(d.entrada, 30);
   var comida = comida_(d.comida);
-  if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida) return null;
+  var plan = txt_(d.plan, 20);
+  if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida || !PLANES[plan]) return null;
   if(typeof d.comprobante !== 'string' || d.comprobante.length > MAX_COMPROBANTE || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante)) return null;
 
   var acomp = [];
@@ -45,12 +48,12 @@ function validar_(d){
     if(!lista.length || lista.length > MAX_ACOMPANANTES) return null;
     for(var i = 0; i < lista.length; i++){
       var g = lista[i] || {};
-      var gn = txt_(g.nombre, 80), gw = txt_(g.whatsapp, 20), gc = comida_(g.comida);
-      if(gn.length < 2 || !/^[\d\s()+\-.]+$/.test(gw) || gw.replace(/\D/g,'').length < 8 || !gc) return null;
-      acomp.push({ nombre: gn, whatsapp: gw, comida: gc });
+      var gn = txt_(g.nombre, 80), gw = txt_(g.whatsapp, 20), gc = comida_(g.comida), gp = txt_(g.plan, 20);
+      if(gn.length < 2 || !/^[\d\s()+\-.]+$/.test(gw) || gw.replace(/\D/g,'').length < 8 || !gc || !PLANES[gp]) return null;
+      acomp.push({ nombre: gn, whatsapp: gw, comida: gc, plan: gp });
     }
   }
-  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, acompanantes: acomp, comprobante: d.comprobante };
+  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, plan: plan, acompanantes: acomp, comprobante: d.comprobante };
 }
 
 // ---------- endpoint ----------
@@ -68,10 +71,9 @@ function doPost(e){
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(HOJA) || ss.insertSheet(HOJA);
-    if(sh.getLastRow() === 0){
-      sh.appendRow(COLUMNAS); sh.setFrozenRows(1);
-      sh.getRange(1,1,1,COLUMNAS.length).setFontWeight('bold');
-    }
+    if(sh.getLastRow() === 0){ sh.appendRow(COLUMNAS); sh.setFrozenRows(1); }
+    // Si la hoja ya existía con menos columnas, se completan los encabezados nuevos.
+    sh.getRange(1,1,1,COLUMNAS.length).setValues([COLUMNAS]).setFontWeight('bold');
 
     // Una sola inscripción por socio: mismo nombre y apellido ya cargado como Socio.
     // En modo prueba (raw.modoPrueba) no se revisa.
@@ -91,9 +93,12 @@ function doPost(e){
     var link = carpeta.createFile(blob).getUrl();
 
     var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
-    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), d.entrada, fecha, link]];
+    // Montos en pesos (número). Estado "Revisar": lo confirma el secretario.
+    var pS = PLANES[d.plan];
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), d.entrada, fecha, link, d.plan, pS.hoy, pS.total - pS.hoy]];
     d.acompanantes.forEach(function(g){
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), "'" + d.grupo, 'No', safe_(g.comida), '-', fecha, '-']);
+      var pG = PLANES[g.plan];
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), "'" + d.grupo, 'Revisar', safe_(g.comida), '-', fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
     return out_({ok:true});

@@ -88,12 +88,21 @@
   if(d){
     var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Entrada', d.entrada], ['Alimentación', d.comida]];
     if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
-      filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + ')'; }).join(', ')]);
+      filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + (g.plan ? ', ' + g.plan : '') + ')'; }).join(', ')]);
       $('#paso-acomp').hidden = false;
     } else {
       filas.push(['Acompañante', d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante']);
     }
-    filas.push(['Primera cuota', 'Comprobante cargado']);
+    var HOY = { 'Contado': 50000, '3 cuotas': 20000, '2 cuotas': 35000 };
+    var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    if(d.plan && HOY[d.plan]){
+      var pagado = HOY[d.plan];
+      (d.acompanantes || []).forEach(function(g){ pagado += HOY[g.plan] || 0; });
+      filas.splice(4, 0, ['Tu pago', d.plan]);
+      filas.push(['Transferido hoy', plata(pagado) + ' · comprobante cargado']);
+    } else {
+      filas.push(['Pago', 'Comprobante cargado']);
+    }
     var dl = $('#datos');
     filas.forEach(function(f){
       var dt = document.createElement('dt'); dt.textContent = f[0];

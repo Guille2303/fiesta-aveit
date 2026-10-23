@@ -28,7 +28,7 @@
       <div class="fact"><b>En la sede</b><span>Lugar</span></div>
       <div class="fact"><b>Elegante</b><span>Dress code</span></div>
     </div>
-    <p class="lead">Una noche para los socios de AVEIT y sus acompañantes. <strong>Barra libre y comida libre incluidas.</strong> Anotate y pagá la primera cuota para asegurar el mejor precio.</p>
+    <p class="lead">Una noche para los socios de AVEIT y sus acompañantes. <strong>Barra libre y comida libre incluidas.</strong> Anotate y elegí cómo querés pagar.</p>
   </header>
 
   <details class="block">
@@ -51,20 +51,20 @@
   <details class="block">
     <summary class="sec-title"><span class="eyebrow">Entrada</span><h2 id="t-precio">Cuanto antes, mejor</h2></summary>
     <div class="prices">
-      <div class="price">
+      <div class="price best">
         <span class="tag">Pago contado</span>
         <div class="amt">$50.000</div>
-        <p>Pagás todo junto y te olvidás.</p>
+        <p>Pagás todo junto y te llevás <b>las 3ras Olimpiadas gratis</b>.</p>
       </div>
-      <div class="price best">
+      <div class="price">
         <span class="tag">3 cuotas · primera en octubre</span>
         <div class="amt">$60.000</div>
-        <p>Pagás la <b>primera cuota de $20.000</b> ahora y te llevás <b>las 3ras Olimpiadas gratis</b>.</p>
+        <p>Pagás la <b>primera cuota de $20.000</b> ahora y el resto en las fechas límite.</p>
       </div>
       <div class="price">
         <span class="tag">2 cuotas · desde noviembre</span>
         <div class="amt">$70.000</div>
-        <p>Si esperás para pagar, la entrada sale más cara.</p>
+        <p>Pagás en dos cuotas. Es la opción más cara.</p>
       </div>
     </div>
     <div class="limites">
@@ -137,16 +137,29 @@
       </fieldset>
 
       <div id="guestsWrap" hidden>
-        <p class="hint mb-14">La entrada de tus acompañantes se paga al secretario.</p>
+        <p class="hint mb-14">Elegí también cómo paga cada acompañante.</p>
         <div class="guests" id="guests"></div>
         <button type="button" class="btn-ghost" id="addGuest">+ Agregar acompañante</button>
         <div class="spacer-34"></div>
       </div>
 
-      <div class="sec-title mt-20"><span class="eyebrow">Pago</span><h2>Primera cuota</h2></div>
+      <div class="sec-title mt-20"><span class="eyebrow">Pago</span><h2>Tu pago de hoy</h2></div>
+
+      <fieldset class="field" data-f="plan">
+        <legend class="req">¿En cuántas cuotas vas a pagar vos?</legend>
+        <div class="choices">
+          <label><input type="radio" name="plan" value="Contado"><span class="mark"></span><span>Pago contado · $50.000<small>Pagás todo hoy e incluye las 3ras Olimpiadas gratis.</small></span></label>
+          <label><input type="radio" name="plan" value="3 cuotas"><span class="mark"></span><span>3 cuotas · $60.000<small>Hoy pagás la primera cuota de $20.000.</small></span></label>
+          <label><input type="radio" name="plan" value="2 cuotas"><span class="mark"></span><span>2 cuotas · $70.000<small>Hoy pagás la primera cuota de $35.000.</small></span></label>
+        </div>
+        <p class="err" aria-live="polite"></p>
+      </fieldset>
+
       <div class="pay">
-        <div class="total">$20.000</div>
-        <p class="hint mt-8">Transferí y subí el comprobante para asegurar el precio de preventa.</p>
+        <span class="eyebrow">Resumen de lo que transferís hoy</span>
+        <ul class="resumen-pago" id="payLista"><li class="vacio">Elegí cómo vas a pagar para ver el total.</li></ul>
+        <div class="total-row"><span>Total</span><div class="total" id="payTotal">$0</div></div>
+        <p class="hint mt-8">Hacé una sola transferencia por el total y subí el comprobante abajo.</p>
         <dl>
           <dt>Alias</dt>
           <dd><span id="payAlias">aveit.mp</span><button type="button" class="copy" id="copyAlias">Copiar</button></dd>

@@ -11,10 +11,13 @@
 (function(){
   'use strict';
   var MAX_ACOMPANANTES = 10;
+  // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
+  var PLANES = { 'Contado': { total: 50000, hoy: 50000 }, '3 cuotas': { total: 60000, hoy: 20000 }, '2 cuotas': { total: 70000, hoy: 35000 } };
+  var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
   var f = $('#f');
-  var guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
+  var guests = [{nombre:'', whatsapp:'', comida:'', otra:'', plan:''}];
   var compData = '';
 
   function copyText(text, btn, label){
@@ -79,10 +82,14 @@
         '<select id="gc'+idx+'" data-k="comida"><option value="">Elegí una opción</option>' +
         OPCIONES.map(function(o){ return '<option>'+o+'</option>'; }).join('') +
         '</select><p class="err" aria-live="polite"></p></div>' +
+        '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
+        '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
+        '<option value="Contado">Pago contado · $50.000</option><option value="3 cuotas">3 cuotas · $60.000</option><option value="2 cuotas">2 cuotas · $70.000</option>' +
+        '</select><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
-      ['nombre','whatsapp','comida','otra'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
+      ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
     });
   }
   $('#guests').addEventListener('input', function(e){
@@ -90,20 +97,21 @@
     var g = guests[+d.dataset.i], k = e.target.dataset.k; if(!k) return;
     g[k] = e.target.value;
     if(k === 'comida'){ $('[data-g="otra"]', d).hidden = g.comida !== 'Otra'; }
+    if(k === 'plan'){ resumenPago(); var w = $('[data-g="plan"]', d); w.classList.remove('invalid'); $('.err', w).textContent = ''; }
   });
   $('#guests').addEventListener('click', function(e){
     var rm = e.target.closest('[data-rm]'); if(!rm) return;
     guests.splice(+rm.dataset.rm, 1);
     if(!guests.length){
-      guests = [{nombre:'', whatsapp:'', comida:'', otra:''}];
+      guests = [{nombre:'', whatsapp:'', comida:'', otra:'', plan:''}];
       var no = $('input[name="acomp"][value="No"]'); if(no) no.checked = true;
       $('#guestsWrap').hidden = true;
     }
-    renderGuests();
+    renderGuests(); resumenPago();
   });
   $('#addGuest').addEventListener('click', function(){
     if(guests.length >= MAX_ACOMPANANTES) return;
-    guests.push({nombre:'', whatsapp:'', comida:'', otra:''}); renderGuests();
+    guests.push({nombre:'', whatsapp:'', comida:'', otra:'', plan:''}); renderGuests(); resumenPago();
     var last = $$('.guest').pop(); if(last) $('input', last).focus();
   });
   $$('input[name="acomp"]').forEach(function(i){
@@ -111,18 +119,46 @@
       var yes = val('acomp') === 'Sí';
       $('#guestsWrap').hidden = !yes;
       if(yes && !$('#guests').children.length) renderGuests();
+      resumenPago();
     });
   });
 
+  // Arma el resumen de lo que se transfiere hoy: socio + cada acompañante
+  function resumenPago(){
+    var ul = $('#payLista'), total = 0, items = [];
+    var ps = val('plan');
+    if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total]);
+    if(val('acomp') === 'Sí'){
+      guests.forEach(function(g, i){
+        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante ' + (i+1)) + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
+      });
+    }
+    ul.textContent = '';
+    if(!items.length){
+      var v = document.createElement('li'); v.className = 'vacio'; v.textContent = 'Elegí cómo vas a pagar para ver el total.'; ul.appendChild(v);
+    }
+    items.forEach(function(it){
+      total += it[1];
+      var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+      a.textContent = it[0]; b.textContent = plata(it[1]);
+      if(it[1] < it[2]){ sm.textContent = 'Entrada total ' + plata(it[2]) + ' · queda ' + plata(it[2] - it[1]); a.appendChild(sm); }
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    $('#payTotal').textContent = plata(total);
+  }
+  $$('input[name="plan"]').forEach(function(i){ i.addEventListener('change', function(){ setErr('plan',''); resumenPago(); }); });
+  $('#guests').addEventListener('input', function(e){ if(e.target.dataset.k === 'nombre') resumenPago(); });
+
   function validate(){
     var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
-    ['nombre','grupo','entrada','comida','comidaOtra','acomp','comp'].forEach(function(k){ setErr(k,''); });
+    ['nombre','grupo','entrada','comida','comidaOtra','acomp','plan','comp'].forEach(function(k){ setErr(k,''); });
     if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
     if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
     if(!val('entrada')) bad('entrada','Elegí a qué hora querés entrar.');
     if(!val('comida')) bad('comida','Elegí una opción.');
     if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
     if(!val('acomp')) bad('acomp','Elegí una opción.');
+    if(!val('plan')) bad('plan','Elegí en cuántas cuotas vas a pagar.');
     if(val('acomp') === 'Sí'){
       $$('.guest').forEach(function(d, idx){
         var g = guests[idx];
@@ -131,6 +167,7 @@
         if(!g.nombre.trim()) mark('nombre','Escribí el nombre de tu acompañante.');
         if(g.whatsapp.replace(/\D/g,'').length < 8) mark('whatsapp','Escribí un WhatsApp válido.');
         if(!g.comida) mark('comida','Elegí la alimentación.');
+        if(!g.plan) mark('plan','Elegí en cuántas cuotas paga.');
         if(g.comida === 'Otra' && !g.otra.trim()) mark('otra','Contanos cuál.');
       });
     }
@@ -147,8 +184,9 @@
       grupo: $('#grupo').value,
       entrada: val('entrada'),
       comida: foodOf(val('comida'), $('#comidaOtra').value),
+      plan: val('plan'),
       acompanante: ac,
-      acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra) }; }) : []
+      acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra), plan: g.plan }; }) : []
     };
   }
   var GRACIAS = 'gracias.html';

@@ -127,6 +127,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--gold);background:#fff
 /* Pago */
 .pay{border:1px solid var(--gold);padding:26px 22px;margin-bottom:26px;background:linear-gradient(160deg,rgba(169,130,47,.12),rgba(169,130,47,.02))}
 .pay .total{font-family:var(--display);font-size:46px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.resumen-pago{list-style:none;margin:14px 0 0;padding:0}
+.resumen-pago li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(169,130,47,.25);font-size:15px}
+.resumen-pago li span:first-child{color:var(--ink-soft);min-width:0;overflow-wrap:anywhere}
+.resumen-pago li b{font-weight:500;white-space:nowrap}
+.resumen-pago li.vacio{color:var(--ink-soft);border-bottom:0}
+.resumen-pago small{display:block;font-size:12px;color:var(--ink-soft)}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep)}
+.total-row .total{font-size:40px;letter-spacing:0;text-transform:none;color:var(--ink)}
 .pay dl{margin:20px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:16px}
 .pay dt{color:var(--gold-deep);font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding-top:3px}
 .pay dd{margin:0;overflow-wrap:anywhere}
