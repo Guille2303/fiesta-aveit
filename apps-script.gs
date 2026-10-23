@@ -98,7 +98,7 @@ function doPost(e){
     var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), d.entrada, fecha, link, d.plan, pS.hoy, pS.total - pS.hoy]];
     d.acompanantes.forEach(function(g){
       var pG = PLANES[g.plan];
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), "'" + d.grupo, 'Revisar', safe_(g.comida), '-', fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), '-', fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
     return out_({ok:true});
