@@ -203,3 +203,4 @@ summary.sec-title:focus-visible{outline:2px solid var(--gold);outline-offset:6px
 
 /* Franja dorada superior */
 body::before{content:"";display:block;height:6px;margin-inline:-20px;background:linear-gradient(90deg,#a9822f,#e6c86e 50%,#a9822f)}
+@media (min-width:621px){ .price .tag{line-height:1.5;min-height:3em} }
