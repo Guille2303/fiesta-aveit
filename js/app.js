@@ -40,7 +40,7 @@
   }
   var copyTimer = null;
   $('#copyAlias').addEventListener('click', function(){
-    copyText('aveit.mp', this, 'Copiar');
+    copyText('aveit.utn', this, 'Copiar');
     var m = $('#copyMsg'); m.textContent = 'Copiado. Ahora viene la parte en la que tu banco te pregunta si estás seguro.'; m.classList.add('on');
     clearTimeout(copyTimer); copyTimer = setTimeout(function(){ m.classList.remove('on'); }, 5000);
   });
