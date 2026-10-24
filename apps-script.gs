@@ -13,7 +13,7 @@ var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viaje
 
 var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
-var MAX_ACOMPANANTES = 10;
+var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
 var HORA_ENTRADA = '21h'; // horario de entrada que se guarda para todos
 // Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
 var PLANES = { 'Contado': {total: 50000, hoy: 50000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 70000, hoy: 35000} };

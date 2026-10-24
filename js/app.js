@@ -24,7 +24,7 @@
 
 (function(){
   'use strict';
-  var MAX_ACOMPANANTES = 10;
+  var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
   var PLANES = { 'Contado': { total: 50000, hoy: 50000 }, '3 cuotas': { total: 60000, hoy: 20000 }, '2 cuotas': { total: 70000, hoy: 35000 } };
   var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
@@ -91,7 +91,7 @@
     guests.forEach(function(g, idx){
       var d = document.createElement('div'); d.className = 'guest'; d.dataset.i = idx;
       d.innerHTML =
-        '<h3>Acompañante ' + (idx+1) + '</h3>' +
+        '<h3>Tu acompañante</h3>' +
         '<button type="button" class="rm" data-rm="'+idx+'">Quitar</button>' +
         '<div class="field" data-g="nombre"><label for="gn'+idx+'" class="req">Nombre y apellido</label>' +
         '<input type="text" id="gn'+idx+'" data-k="nombre" maxlength="80" autocomplete="off" placeholder="Nombre de tu acompañante"><p class="err" aria-live="polite"></p></div>' +
@@ -128,11 +128,6 @@
     }
     renderGuests(); resumenPago();
   });
-  $('#addGuest').addEventListener('click', function(){
-    if(guests.length >= MAX_ACOMPANANTES) return;
-    guests.push({nombre:'', whatsapp:'', comida:'', otra:'', plan:''}); renderGuests(); resumenPago();
-    var last = $$('.guest').pop(); if(last) $('input', last).focus();
-  });
   $$('input[name="acomp"]').forEach(function(i){
     i.addEventListener('change', function(){
       var yes = val('acomp') === 'Sí';
@@ -150,7 +145,7 @@
     if(val('acomp') === 'Sí'){
       guests.forEach(function(g, i){
         // Apenas elige las cuotas ya figura (con "Acompañante N"); cuando carga el nombre, se reemplaza por ese nombre
-        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante ' + (i+1)) + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
+        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
       });
     }
     ul.textContent = '';
