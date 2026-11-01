@@ -1,6 +1,6 @@
 # Fiesta AVEIT
 
-Formulario de inscripción para la fiesta de AVEIT: viernes 4 de diciembre, en la sede.
+Formulario de inscripción para la fiesta de AVEIT: sábado 5 de diciembre, en la sede.
 
 ## Estructura
 - `index.html`: contenido de la página.

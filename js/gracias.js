@@ -39,8 +39,8 @@
   h1.setAttribute('aria-label', $('#g-t1').textContent + ' ' + $('#g-t2').textContent);
   var n1 = letras($('#g-t1'), 0); letras($('#g-t2'), n1 + 2);
 
-  // Cuenta regresiva hasta las 21:00 (hora de Argentina) del 4 de diciembre de 2026
-  var META = Date.UTC(2026, 11, 5, 0, 0, 0);
+  // Cuenta regresiva hasta las 21:00 (hora de Argentina) del 5 de diciembre de 2026
+  var META = Date.UTC(2026, 11, 6, 0, 0, 0);
   var cuenta = $('#cuenta');
   function dos(n){ return n < 10 ? '0' + n : String(n); }
   function partes(ms){
@@ -111,7 +111,7 @@
     $('#resumen').hidden = false;
     var copiar = $('#copiar');
     copiar.addEventListener('click', function(){
-      var texto = 'Inscripción Fiesta AVEIT · 4 de diciembre\n' + filas.map(function(f){ return f[0] + ': ' + f[1]; }).join('\n');
+      var texto = 'Inscripción Fiesta AVEIT · 5 de diciembre\n' + filas.map(function(f){ return f[0] + ': ' + f[1]; }).join('\n');
       var listo = function(ok){ copiar.textContent = ok ? 'Copiado' : 'Copiá manualmente'; setTimeout(function(){ copiar.textContent = 'Copiar resumen'; }, 2000); };
       try{ navigator.clipboard.writeText(texto).then(function(){ listo(true); }, function(){ listo(false); }); }catch(e){ listo(false); }
     });
