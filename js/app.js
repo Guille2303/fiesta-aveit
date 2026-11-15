@@ -26,7 +26,7 @@
   'use strict';
   var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
-  var PLANES = { 'Contado': { total: 50000, hoy: 50000 }, '3 cuotas': { total: 60000, hoy: 20000 }, '2 cuotas': { total: 70000, hoy: 35000 } };
+  var PLANES = { 'Contado': { total: 50000, hoy: 50000 }, '3 cuotas': { total: 60000, hoy: 20000 }, '2 cuotas': { total: 60000, hoy: 30000 } };
   var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };

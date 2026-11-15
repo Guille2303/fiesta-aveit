@@ -92,7 +92,7 @@
     } else {
       filas.push(['Acompañante', d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante']);
     }
-    var HOY = { 'Contado': 50000, '3 cuotas': 20000, '2 cuotas': 35000 };
+    var HOY = { 'Contado': 50000, '3 cuotas': 20000, '2 cuotas': 30000 };
     var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
     if(d.plan && HOY[d.plan]){
       var pagado = HOY[d.plan];
