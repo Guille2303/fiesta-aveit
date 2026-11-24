@@ -223,7 +223,7 @@
   /* Configuración */
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbyOAKIp26MJLThm6QOxUFtVD_gnrvGnN8DNfIbqSHbXUK5o1LQQoglWv6ANs1Wx_PIl/exec";
   /* MODO_PRUEBA = true permite enviar muchas veces. Poner false antes de compartir el enlace. */
-  var MODO_PRUEBA = true;
+  var MODO_PRUEBA = false;
   var KEY = 'aveit-inscripto';
   var TIMEOUT_MS = 30000;
 
