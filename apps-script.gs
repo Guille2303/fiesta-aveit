@@ -77,8 +77,12 @@ function doPost(e){
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(HOJA) || ss.insertSheet(HOJA);
     if(sh.getLastRow() === 0){ sh.appendRow(COLUMNAS); sh.setFrozenRows(1); }
-    // Si la hoja ya existía con menos columnas, se completan los encabezados nuevos.
-    sh.getRange(1,1,1,COLUMNAS.length).setValues([COLUMNAS]).setFontWeight('bold');
+    // Si la hoja ya existía con menos columnas, solo se agregan los encabezados que faltan.
+    // Nunca se reescribe un encabezado existente ni ninguna fila ya cargada.
+    var enc = sh.getRange(1,1,1,COLUMNAS.length), actuales = enc.getValues()[0];
+    for(var c = 0; c < COLUMNAS.length; c++){
+      if(String(actuales[c]).trim() === ''){ sh.getRange(1, c+1).setValue(COLUMNAS[c]).setFontWeight('bold'); }
+    }
 
     // Una sola inscripción por socio: mismo nombre y apellido ya cargado como Socio.
     // En modo prueba (raw.modoPrueba) no se revisa.
@@ -111,9 +115,10 @@ function doPost(e){
       var pG = PLANES[g.plan], paG = sede ? 0 : pG.hoy;
       rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), HORA_ENTRADA, fecha, '-', g.plan, paG, pG.total - paG, forma]);
     });
-    sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
-    // Monto pagado y Deuda (columnas L y M) con signo pesos
-    sh.getRange(2, 12, Math.max(sh.getMaxRows() - 1, 1), 2).setNumberFormat('"$"#,##0');
+    var primera = sh.getLastRow() + 1;
+    sh.getRange(primera, 1, rows.length, COLUMNAS.length).setValues(rows);
+    // Monto pagado y Deuda (columnas L y M) con signo pesos, solo en las filas nuevas
+    sh.getRange(primera, 12, rows.length, 2).setNumberFormat('"$"#,##0');
     return out_({ok:true});
   }catch(err){
     console.error(err);
