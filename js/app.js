@@ -26,7 +26,11 @@
   'use strict';
   var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
-  var PLANES = { 'Contado': { total: 50000, hoy: 50000 }, '3 cuotas': { total: 60000, hoy: 20000 }, '2 cuotas': { total: 60000, hoy: 30000 } };
+  var PLANES = {
+    'Contado':  { total: 50000, hoy: 50000, resto: [] },
+    '3 cuotas': { total: 60000, hoy: 20000, resto: [[20000, '30/11'], [20000, '03/12']] },
+    '2 cuotas': { total: 60000, hoy: 30000, resto: [[30000, '03/12']] } // la 1ª cuota de este plan equivale a la 2ª fecha límite y la 2ª a la 3ª
+  };
   var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var $ = function(s, r){ return (r||document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
@@ -141,11 +145,11 @@
   function resumenPago(){
     var ul = $('#payLista'), total = 0, items = [];
     var ps = $('#plan').value;
-    if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total]);
+    if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total, PLANES[ps].resto]);
     if(val('acomp') === 'Sí'){
       guests.forEach(function(g, i){
         // Apenas elige las cuotas ya figura (con "Acompañante N"); cuando carga el nombre, se reemplaza por ese nombre
-        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total]);
+        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total, PLANES[g.plan].resto]);
       });
     }
     ul.textContent = '';
@@ -156,7 +160,12 @@
       total += it[1];
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
       a.textContent = it[0]; b.textContent = plata(it[1]);
-      if(it[1] < it[2]){ sm.textContent = 'Entrada total ' + plata(it[2]) + ' · queda ' + plata(it[2] - it[1]); a.appendChild(sm); }
+      var rest = it[3];
+      if(rest && rest.length){
+        sm.textContent = (rest.length === 1 ? 'Queda 1 cuota: ' : 'Quedan ' + rest.length + ' cuotas: ') +
+          rest.map(function(r){ return plata(r[0]) + ' hasta el ' + r[1]; }).join(' · ');
+        a.appendChild(sm);
+      }
       li.appendChild(a); li.appendChild(b); ul.appendChild(li);
     });
     $('#payTotal').textContent = plata(total);
