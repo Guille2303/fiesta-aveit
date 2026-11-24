@@ -9,10 +9,11 @@
 var HOJA = 'Inscripciones';
 var CARPETA_ID = '1hXApqWOczSGfltFgT1J-hlt8-2U-WkVV'; // carpeta principal de Drive
 var SUBCARPETA = 'Comprobantes'; // se crea adentro de la principal si no existe
-var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante','Modalidad de pago','Monto pagado','Deuda'];
+var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante','Modalidad de pago','Monto pagado','Deuda','Forma de pago'];
 
 var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
+var FORMAS = ['Transferencia','Sede'];
 var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
 var HORA_ENTRADA = '21h'; // horario de entrada que se guarda para todos
 // Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
@@ -40,8 +41,11 @@ function validar_(d){
   var entrada = txt_(d.entrada, 30);
   var comida = comida_(d.comida);
   var plan = txt_(d.plan, 20);
-  if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida || !PLANES[plan]) return null;
-  if(typeof d.comprobante !== 'string' || d.comprobante.length > MAX_COMPROBANTE || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante)) return null;
+  var forma = txt_(d.formaPago, 20);
+  if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida || !PLANES[plan] || FORMAS.indexOf(forma) < 0) return null;
+  // Con transferencia el comprobante es obligatorio; pagando en la sede no se pide.
+  var sede = forma === 'Sede';
+  if(!sede && (typeof d.comprobante !== 'string' || d.comprobante.length > MAX_COMPROBANTE || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante))) return null;
 
   var acomp = [];
   if(d.acompanante === 'Sí'){
@@ -54,7 +58,7 @@ function validar_(d){
       acomp.push({ nombre: gn, whatsapp: gw, comida: gc, plan: gp });
     }
   }
-  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, plan: plan, acompanantes: acomp, comprobante: d.comprobante };
+  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, plan: plan, formaPago: forma, acompanantes: acomp, comprobante: sede ? '' : d.comprobante };
 }
 
 // ---------- endpoint ----------
@@ -86,20 +90,26 @@ function doPost(e){
       }
     }
 
-    // Comprobante a Drive: carpeta principal > subcarpeta "Comprobantes"
-    var principal = DriveApp.getFolderById(CARPETA_ID);
-    var sub = principal.getFoldersByName(SUBCARPETA);
-    var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
-    var blob = Utilities.newBlob(Utilities.base64Decode(d.comprobante.split(',')[1]), 'image/jpeg', 'Comprobante - ' + d.nombre.replace(/[\\\/:*?"<>|]/g,'') + '.jpg');
-    var link = carpeta.createFile(blob).getUrl();
+    // Comprobante a Drive: carpeta principal > subcarpeta "Comprobantes" (solo si paga por transferencia)
+    var sede = d.formaPago === 'Sede';
+    var link = '-';
+    if(!sede){
+      var principal = DriveApp.getFolderById(CARPETA_ID);
+      var sub = principal.getFoldersByName(SUBCARPETA);
+      var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
+      var blob = Utilities.newBlob(Utilities.base64Decode(d.comprobante.split(',')[1]), 'image/jpeg', 'Comprobante - ' + d.nombre.replace(/[\\\/:*?"<>|]/g,'') + '.jpg');
+      link = carpeta.createFile(blob).getUrl();
+    }
 
     var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
-    // Montos en pesos (número). Estado "Revisar": lo confirma el secretario.
-    var pS = PLANES[d.plan];
-    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), HORA_ENTRADA, fecha, link, d.plan, pS.hoy, pS.total - pS.hoy]];
+    // Montos en pesos. Si paga en la sede todavía no se pagó nada (Monto pagado 0 y la Deuda es el total).
+    // Estado "Revisar": lo confirma el secretario.
+    var forma = sede ? 'Pago en la sede' : 'Transferencia';
+    var pS = PLANES[d.plan], paS = sede ? 0 : pS.hoy;
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), HORA_ENTRADA, fecha, link, d.plan, paS, pS.total - paS, forma]];
     d.acompanantes.forEach(function(g){
-      var pG = PLANES[g.plan];
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), HORA_ENTRADA, fecha, '-', g.plan, pG.hoy, pG.total - pG.hoy]);
+      var pG = PLANES[g.plan], paG = sede ? 0 : pG.hoy;
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), HORA_ENTRADA, fecha, '-', g.plan, paG, pG.total - paG, forma]);
     });
     sh.getRange(sh.getLastRow()+1, 1, rows.length, COLUMNAS.length).setValues(rows);
     // Monto pagado y Deuda (columnas L y M) con signo pesos

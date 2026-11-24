@@ -105,7 +105,7 @@
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
-        '<option value="Contado">Pago contado</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
+        '<option value="Contado" disabled>Pago contado (vencido)</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
         '</select><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
       ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
@@ -161,12 +161,23 @@
     });
     $('#payTotal').textContent = plata(total);
   }
+
+  // Forma de pago: transferencia (con comprobante) o pago en la sede (sin comprobante, vale también para el acompañante)
+  function aplicarForma(){
+    var sede = $('#forma').value === 'Sede';
+    $('#payTitulo').textContent = sede ? 'Resumen de lo que pagás en la sede' : 'Resumen de lo que transferís hoy';
+    $('#payHint').textContent = sede ? 'Pagás en la sede, así que no hace falta transferir ni subir comprobante. Esto vale también para tu acompañante.' : 'Hacé una sola transferencia por el total y subí el comprobante abajo.';
+    $('#payAliasBox').hidden = sede; $('#copyMsg').hidden = sede;
+    $('[data-f="comp"]').hidden = sede;
+  }
+  $('#forma').addEventListener('change', function(){ setErr('forma',''); aplicarForma(); });
+  aplicarForma();
   $('#plan').addEventListener('change', function(){ setErr('plan',''); resumenPago(); });
   $('#guests').addEventListener('input', function(){ resumenPago(); });
 
   function validate(){
     var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
-    ['nombre','grupo','comida','comidaOtra','acomp','plan','comp'].forEach(function(k){ setErr(k,''); });
+    ['nombre','grupo','comida','comidaOtra','acomp','plan','forma','comp'].forEach(function(k){ setErr(k,''); });
     if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
     if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
     if(!val('comida')) bad('comida','Elegí una opción.');
@@ -185,7 +196,8 @@
         if(g.comida === 'Otra' && !g.otra.trim()) mark('otra','Contanos cuál.');
       });
     }
-    if(!compData) bad('comp', $('#comp').files && $('#comp').files[0] ? 'La imagen no se pudo procesar. Probá con otra.' : 'Subí el comprobante de pago.');
+    if(!$('#forma').value) bad('forma','Elegí cómo vas a pagar.');
+    if($('#forma').value === 'Transferencia' && !compData) bad('comp', $('#comp').files && $('#comp').files[0] ? 'La imagen no se pudo procesar. Probá con otra.' : 'Subí el comprobante de pago.');
     if(first){ first.scrollIntoView({behavior:'smooth', block:'center'}); return false; }
     return true;
   }
@@ -199,6 +211,7 @@
       entrada: 'Desde el inicio', // única entrada: desde las 21:00
       comida: foodOf(val('comida'), $('#comidaOtra').value),
       plan: $('#plan').value,
+      formaPago: $('#forma').value,
       acompanante: ac,
       acompanantes: ac === 'Sí' ? guests.map(function(g){ return { nombre: g.nombre.trim(), whatsapp: g.whatsapp.trim(), comida: foodOf(g.comida, g.otra), plan: g.plan }; }) : []
     };
@@ -233,7 +246,7 @@
     var btn = $('#send'); sending = true; btn.disabled = true; btn.textContent = 'Enviando…';
     var data = collect(), result = null;
     try{
-      result = await send(Object.assign({}, data, { comprobante: compData, modoPrueba: MODO_PRUEBA, web: $('#web').value }));
+      result = await send(Object.assign({}, data, { comprobante: data.formaPago === 'Sede' ? '' : compData, modoPrueba: MODO_PRUEBA, web: $('#web').value }));
     }catch(err){ result = null; }
     if(result && result.duplicate){ remember(); irAYa(); return; }
     if(result && result.ok){ remember(); irAGracias(data); return; }

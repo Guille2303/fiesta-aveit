@@ -98,7 +98,14 @@
       var pagado = HOY[d.plan];
       (d.acompanantes || []).forEach(function(g){ pagado += HOY[g.plan] || 0; });
       filas.splice(4, 0, ['Tu pago', d.plan]);
-      filas.push(['Transferido hoy', plata(pagado) + ' · comprobante cargado']);
+      if(d.formaPago === 'Sede'){
+        filas.push(['Forma de pago', 'Pago en la sede']);
+        filas.push(['A pagar en la sede', plata(pagado)]);
+        var paso = $('#paso-pago');
+        if(paso){ paso.textContent = ''; var b = document.createElement('b'); b.textContent = 'Pagás en la sede.'; paso.appendChild(b); paso.appendChild(document.createTextNode(' Cualquier cosa te escribimos por WhatsApp.')); }
+      } else {
+        filas.push(['Transferido hoy', plata(pagado) + ' · comprobante cargado']);
+      }
     } else {
       filas.push(['Pago', 'Comprobante cargado']);
     }
