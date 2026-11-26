@@ -15,9 +15,11 @@ var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
 var FORMAS = ['Transferencia','Sede'];
 var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
-var HORA_ENTRADA = '21h'; // horario de entrada que se guarda para todos
+var HORA_ENTRADA = '21h'; // horario de entrada que se guarda por defecto
+var HORA_ENTRADA_00 = '00h'; // para quien elige el plan que entra después de las 00
+function horaEntrada_(plan){ return plan === 'Desde las 00:00' ? HORA_ENTRADA_00 : HORA_ENTRADA; }
 // Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
-var PLANES = { 'Contado': {total: 50000, hoy: 50000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 60000, hoy: 30000} };
+var PLANES = { 'Desde las 00:00': {total: 35000, hoy: 35000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 60000, hoy: 30000} };
 var MAX_COMPROBANTE = 400000; // caracteres del data URL
 
 // ---------- utilidades ----------
@@ -110,10 +112,10 @@ function doPost(e){
     // Estado "Revisar": lo confirma el secretario.
     var forma = sede ? 'Pago en la sede' : 'Transferencia';
     var pS = PLANES[d.plan], paS = sede ? 0 : pS.hoy;
-    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), HORA_ENTRADA, fecha, link, d.plan, paS, pS.total - paS, forma]];
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), horaEntrada_(d.plan), fecha, link, d.plan, paS, pS.total - paS, forma]];
     d.acompanantes.forEach(function(g){
       var pG = PLANES[g.plan], paG = sede ? 0 : pG.hoy;
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), HORA_ENTRADA, fecha, '-', g.plan, paG, pG.total - paG, forma]);
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), horaEntrada_(g.plan), fecha, '-', g.plan, paG, pG.total - paG, forma]);
     });
     var primera = sh.getLastRow() + 1;
     sh.getRange(primera, 1, rows.length, COLUMNAS.length).setValues(rows);

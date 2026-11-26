@@ -1,3 +1,12 @@
+// Fechas límite: se tachan solas cuando pasa el día (hora de Argentina)
+(function(){
+  var hoy;
+  try{ hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Cordoba' }); }catch(e){ return; }
+  Array.prototype.forEach.call(document.querySelectorAll('.limites li[data-hasta]'), function(li){
+    if(hoy > li.getAttribute('data-hasta')) li.classList.add('pasada');
+  });
+})();
+
 // Humor escondido: al tocar Video, Diploma o DJ aparece una frase debajo (vuelve a tocar para ocultarla)
 (function(){
   Array.prototype.forEach.call(document.querySelectorAll('.prep .tap'), function(li){
@@ -27,7 +36,7 @@
   var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
   var PLANES = {
-    'Contado':  { total: 50000, hoy: 50000, resto: [] },
+    'Desde las 00:00': { total: 35000, hoy: 35000, resto: [], nota: 'Pago único hasta el 02/12' }, // entra después de las 00
     '3 cuotas': { total: 60000, hoy: 20000, resto: [[20000, '30/11'], [20000, '03/12']] },
     '2 cuotas': { total: 60000, hoy: 30000, resto: [[30000, '03/12']] } // la 1ª cuota de este plan equivale a la 2ª fecha límite y la 2ª a la 3ª
   };
@@ -109,7 +118,7 @@
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
-        '<option value="Contado" disabled>Pago contado (vencido)</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
+        '<option value="Desde las 00:00">Desde las 00:00 · $35.000</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
         '</select><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
       ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
@@ -145,11 +154,11 @@
   function resumenPago(){
     var ul = $('#payLista'), total = 0, items = [];
     var ps = $('#plan').value;
-    if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total, PLANES[ps].resto]);
+    if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total, PLANES[ps].resto, PLANES[ps].nota]);
     if(val('acomp') === 'Sí'){
       guests.forEach(function(g, i){
         // Apenas elige las cuotas ya figura (con "Acompañante N"); cuando carga el nombre, se reemplaza por ese nombre
-        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total, PLANES[g.plan].resto]);
+        if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total, PLANES[g.plan].resto, PLANES[g.plan].nota]);
       });
     }
     ul.textContent = '';
@@ -160,7 +169,8 @@
       total += it[1];
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
       a.textContent = it[0]; b.textContent = plata(it[1]);
-      var rest = it[3];
+      var rest = it[3], nota = it[4];
+      if(nota && !(rest && rest.length)){ sm.textContent = nota; a.appendChild(sm); }
       if(rest && rest.length){
         sm.textContent = (rest.length === 1 ? 'Queda 1 cuota: ' : 'Quedan ' + rest.length + ' cuotas: ') +
           rest.map(function(r){ return plata(r[0]) + ' hasta el ' + r[1]; }).join(' · ');
@@ -217,7 +227,7 @@
     return {
       nombre: $('#nombre').value.trim(),
       grupo: $('#grupo').value,
-      entrada: 'Desde el inicio', // única entrada: desde las 21:00
+      entrada: $('#plan').value === 'Desde las 00:00' ? 'Desde las 00:00' : 'Desde el inicio', // 21:00 salvo el plan que entra después de las 00
       comida: foodOf(val('comida'), $('#comidaOtra').value),
       plan: $('#plan').value,
       formaPago: $('#forma').value,

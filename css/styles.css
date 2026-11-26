@@ -204,6 +204,9 @@ summary.sec-title:focus-visible{outline:2px solid var(--gold);outline-offset:6px
 /* Franja dorada superior */
 body::before{content:"";display:block;height:6px;margin-inline:-20px;background:linear-gradient(90deg,#a9822f,#e6c86e 50%,#a9822f)}
 @media (min-width:621px){ .price .tag{line-height:1.5;min-height:3em} }
+.limites li.pasada{opacity:.5}
+.limites li.pasada .t,.limites li.pasada b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.limites li.pasada .t::after{content:" · vencida";text-decoration:none;display:inline-block;font-size:12px;font-style:italic}
 .price.vencida{opacity:.55;background:transparent;border-style:dashed}
 .price.vencida .amt{text-decoration:line-through;text-decoration-thickness:2px}
 .price .vence{display:inline-block;align-self:flex-start;margin:8px 0 0;padding:2px 8px;border:1px solid var(--gold-deep);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep)}

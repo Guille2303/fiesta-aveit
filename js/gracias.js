@@ -86,13 +86,13 @@
 
   // Resumen
   if(d){
-    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Horario de entrada', '21h'], ['Alimentación', d.comida]];
+    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Horario de entrada', d.plan === 'Desde las 00:00' ? '00h' : '21h'], ['Alimentación', d.comida]];
     if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
       filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + (g.plan ? ', ' + g.plan : '') + ')'; }).join(', ')]);
     } else {
       filas.push(['Acompañante', d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante']);
     }
-    var HOY = { 'Contado': 50000, '3 cuotas': 20000, '2 cuotas': 30000 };
+    var HOY = { 'Desde las 00:00': 35000, '3 cuotas': 20000, '2 cuotas': 30000 };
     var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
     if(d.plan && HOY[d.plan]){
       var pagado = HOY[d.plan];
