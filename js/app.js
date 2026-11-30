@@ -36,6 +36,7 @@
   var MAX_ACOMPANANTES = 1; // un solo acompañante por socio
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
   var PLANES = {
+    'Pago único': { total: 60000, hoy: 60000, resto: [], nota: 'Pago único hasta el 03/12' },
     'Desde las 00:00': { total: 35000, hoy: 35000, resto: [], nota: 'Pago único hasta el 02/12' }, // entra después de las 00
     '3 cuotas': { total: 60000, hoy: 20000, resto: [[20000, '30/11'], [20000, '03/12']] },
     '2 cuotas': { total: 60000, hoy: 30000, resto: [[30000, '03/12']] } // la 1ª cuota de este plan equivale a la 2ª fecha límite y la 2ª a la 3ª
@@ -118,7 +119,7 @@
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
-        '<option value="Desde las 00:00">Desde las 00:00 · $35.000</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
+        '<option value="Pago único">Pago único · $60.000</option><option value="Desde las 00:00">Desde las 00:00 · $35.000</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
         '</select><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
       ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
