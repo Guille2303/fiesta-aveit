@@ -22,7 +22,8 @@ var HORA_ENTRADA = '21h'; // horario de entrada que se guarda por defecto
 var HORA_ENTRADA_00 = '00h'; // para quien elige el plan que entra después de las 00
 function horaEntrada_(plan){ return plan === 'Desde las 00:00' ? HORA_ENTRADA_00 : HORA_ENTRADA; }
 // Total de la entrada y monto que se paga hoy (primera cuota) según la modalidad.
-var PLANES = { 'Pago único': {total: 60000, hoy: 60000}, 'Desde las 00:00': {total: 35000, hoy: 35000}, '3 cuotas': {total: 60000, hoy: 20000}, '2 cuotas': {total: 60000, hoy: 30000} };
+// Desde el 01/12 solo se aceptan pagos de contado (ya no hay inscripciones en cuotas).
+var PLANES = { 'Pago único': {total: 60000, hoy: 60000}, 'Desde las 00:00': {total: 35000, hoy: 35000} };
 var MAX_COMPROBANTE = 400000; // caracteres del data URL
 
 // ---------- utilidades ----------

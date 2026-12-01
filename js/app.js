@@ -134,9 +134,9 @@
         '</select><p class="err" aria-live="polite"></p></div>' +
         '<div class="field" data-g="otra" '+(g.comida==='Otra'?'':'hidden')+'><label for="go'+idx+'" class="req">Contanos cuál</label>' +
         '<input type="text" id="go'+idx+'" data-k="otra" maxlength="120" autocomplete="off" placeholder="Alergia, intolerancia u otra"><p class="err" aria-live="polite"></p></div>' +
-        '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿En cuántas cuotas paga?</label>' +
+        '<div class="field" data-g="plan"><label for="gp'+idx+'" class="req">¿Cómo paga?</label>' +
         '<select id="gp'+idx+'" data-k="plan"><option value="">Elegí una opción</option>' +
-        '<option value="Pago único">Pago único · $60.000</option><option value="Desde las 00:00">Desde las 00:00 · $35.000</option><option value="3 cuotas">3 cuotas</option><option value="2 cuotas">2 cuotas</option>' +
+        '<option value="Pago único">Pago único · $60.000</option><option value="Desde las 00:00">Desde las 00:00 · $35.000</option>' +
         '</select><p class="err" aria-live="polite"></p></div>';
       box.appendChild(d);
       ['nombre','whatsapp','comida','otra','plan'].forEach(function(k){ $('[data-k="'+k+'"]', d).value = g[k]; });
@@ -224,7 +224,7 @@
     if(!val('comida')) bad('comida','Elegí una opción.');
     if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
     if(!ac && !val('acomp')) bad('acomp','Elegí una opción.');
-    if(!$('#plan').value) bad('plan','Elegí en cuántas cuotas vas a pagar.');
+    if(!$('#plan').value) bad('plan','Elegí cómo vas a pagar.');
     if(!ac && val('acomp') === 'Sí'){
       $$('.guest').forEach(function(d, idx){
         var g = guests[idx];
@@ -233,7 +233,7 @@
         if(!g.nombre.trim()) mark('nombre','Escribí el nombre de tu acompañante.');
         if(g.whatsapp.replace(/\D/g,'').length < 8) mark('whatsapp','Escribí un WhatsApp válido.');
         if(!g.comida) mark('comida','Elegí la alimentación.');
-        if(!g.plan) mark('plan','Elegí en cuántas cuotas paga.');
+        if(!g.plan) mark('plan','Elegí cómo paga.');
         if(g.comida === 'Otra' && !g.otra.trim()) mark('otra','Contanos cuál.');
       });
     }
