@@ -9,7 +9,10 @@
 var HOJA = 'Inscripciones';
 var CARPETA_ID = '1hXApqWOczSGfltFgT1J-hlt8-2U-WkVV'; // carpeta principal de Drive
 var SUBCARPETA = 'Comprobantes'; // se crea adentro de la principal si no existe
-var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Comprobante','Modalidad de pago','Monto pagado','Deuda','Forma de pago'];
+// Columnas A a M que completa el script. El resto (N en adelante) lo completa tesorería a mano, salvo el comprobante.
+var COLUMNAS = ['Nombre y apellido','Tipo','WhatsApp','Acompaña a','Grupo viajero','Estado del pago','Restricción alimentaria','Entrada','Fecha de inscripción','Modalidad de pago','Monto pagado','Deuda','Forma de pago'];
+var COL_COMPROBANTE = 17; // columna Q
+var ENC_COMPROBANTE = 'Comprobante 1° Cuota';
 
 var ENTRADAS = ['Desde el inicio','Desde las 00:00'];
 var COMIDAS = ['Sin restricciones','Vegetariano/a','Vegano/a','Celíaco/a'];
@@ -35,9 +38,39 @@ function comida_(v){
   return null;
 }
 
+function comprobanteOk_(d, forma){
+  if(forma === 'Sede') return true;
+  return typeof d.comprobante === 'string' && d.comprobante.length <= MAX_COMPROBANTE && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante);
+}
+
+// Acompañante que se anota solo: nombre, WhatsApp y el socio al que acompaña.
+function validarAcomp_(d){
+  var nombre = txt_(d.nombre, 80), whatsapp = txt_(d.whatsapp, 20), socio = txt_(d.socio, 80);
+  var comida = comida_(d.comida), plan = txt_(d.plan, 20), forma = txt_(d.formaPago, 20);
+  if(nombre.length < 2 || socio.length < 2 || !/^[\d\s()+\-.]+$/.test(whatsapp) || whatsapp.replace(/\D/g,'').length < 8) return null;
+  if(!comida || !PLANES[plan] || FORMAS.indexOf(forma) < 0 || !comprobanteOk_(d, forma)) return null;
+  return { tipo: 'Acompañante', nombre: nombre, whatsapp: whatsapp, socio: socio, comida: comida, plan: plan, formaPago: forma, comprobante: forma === 'Sede' ? '' : d.comprobante };
+}
+
+// Busca al socio inscripto. Primero nombre exacto (sin tildes ni mayúsculas); si no, que todas las
+// palabras escritas estén en un único socio ("Juan Druetta" encuentra "Juan Agustin Druetta").
+function buscarSocio_(filas, escrito){
+  var limpio = function(t){ return norm_(String(t).replace(/,/g, ' ')); };
+  var buscado = limpio(escrito), palabras = buscado.split(' '), parciales = [];
+  for(var i = 0; i < filas.length; i++){
+    if(filas[i][1] !== 'Socio') continue;
+    var n = limpio(filas[i][0]);
+    if(n === buscado) return String(filas[i][0]);
+    var suyas = n.split(' ');
+    if(palabras.every(function(p){ return suyas.indexOf(p) >= 0; })) parciales.push(String(filas[i][0]));
+  }
+  return palabras.length >= 2 && parciales.length === 1 ? parciales[0] : null; // con una sola palabra no alcanza
+}
+
 // Valida y limpia lo que manda la página. Devuelve null si algo no es válido.
 function validar_(d){
   if(!d || typeof d !== 'object') return null;
+  if(d.tipo === 'Acompañante') return validarAcomp_(d);
   var nombre = txt_(d.nombre, 80);
   var grupo = String(d.grupo == null ? '' : d.grupo);
   var entrada = txt_(d.entrada, 30);
@@ -47,7 +80,7 @@ function validar_(d){
   if(nombre.length < 2 || !/^\d{1,2}$/.test(grupo) || ENTRADAS.indexOf(entrada) < 0 || !comida || !PLANES[plan] || FORMAS.indexOf(forma) < 0) return null;
   // Con transferencia el comprobante es obligatorio; pagando en la sede no se pide.
   var sede = forma === 'Sede';
-  if(!sede && (typeof d.comprobante !== 'string' || d.comprobante.length > MAX_COMPROBANTE || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.comprobante))) return null;
+  if(!comprobanteOk_(d, forma)) return null;
 
   var acomp = [];
   if(d.acompanante === 'Sí'){
@@ -60,7 +93,43 @@ function validar_(d){
       acomp.push({ nombre: gn, whatsapp: gw, comida: gc, plan: gp });
     }
   }
-  return { nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, plan: plan, formaPago: forma, acompanantes: acomp, comprobante: sede ? '' : d.comprobante };
+  return { tipo: 'Socio', nombre: nombre, grupo: grupo, entrada: entrada, comida: comida, plan: plan, formaPago: forma, acompanantes: acomp, comprobante: sede ? '' : d.comprobante };
+}
+
+function ahora_(){ return Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm'); }
+
+// Comprobante a Drive: carpeta principal > subcarpeta "Comprobantes". Devuelve el link.
+function guardarComprobante_(d){
+  var principal = DriveApp.getFolderById(CARPETA_ID);
+  var sub = principal.getFoldersByName(SUBCARPETA);
+  var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
+  var blob = Utilities.newBlob(Utilities.base64Decode(d.comprobante.split(',')[1]), 'image/jpeg', 'Comprobante - ' + d.nombre.replace(/[\\\/:*?"<>|]/g,'') + '.jpg');
+  return carpeta.createFile(blob).getUrl();
+}
+
+// Acompañante que se anota solo. El socio tiene que estar inscripto y tener lugar para un acompañante.
+// Se agrega una fila nueva al final (no se toca la fila del socio).
+function inscribirAcomp_(sh, d, modoPrueba){
+  var filas = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow()-1, 4).getValues() : [];
+  var socio = buscarSocio_(filas, d.socio);
+  if(!socio) return {ok:false, error:'socio'};
+  var nuevo = norm_(d.nombre), ns = norm_(socio), ya = 0;
+  for(var i = 0; i < filas.length; i++){
+    if(filas[i][1] !== 'Acompañante') continue;
+    if(!modoPrueba && norm_(filas[i][0]) === nuevo) return {ok:false, duplicate:true};
+    if(norm_(filas[i][3]) === ns) ya++;
+  }
+  if(!modoPrueba && ya >= MAX_ACOMPANANTES) return {ok:false, error:'cupo'};
+
+  var sede = d.formaPago === 'Sede';
+  var link = sede ? '-' : guardarComprobante_(d);
+  var p = PLANES[d.plan], pa = sede ? 0 : p.hoy;
+  var forma = sede ? 'Pago en la sede' : 'Transferencia';
+  var fila = sh.getLastRow() + 1;
+  sh.getRange(fila, 1, 1, COLUMNAS.length).setValues([[safe_(d.nombre), 'Acompañante', "'" + d.whatsapp, safe_(socio), '-', 'Revisar', safe_(d.comida), horaEntrada_(d.plan), ahora_(), d.plan, pa, p.total - pa, forma]]);
+  sh.getRange(fila, COL_COMPROBANTE).setValue(link);
+  sh.getRange(fila, 11, 1, 2).setNumberFormat('"$"#,##0');
+  return {ok:true, socio: socio};
 }
 
 // ---------- endpoint ----------
@@ -85,6 +154,9 @@ function doPost(e){
     for(var c = 0; c < COLUMNAS.length; c++){
       if(String(actuales[c]).trim() === ''){ sh.getRange(1, c+1).setValue(COLUMNAS[c]).setFontWeight('bold'); }
     }
+    if(String(sh.getRange(1, COL_COMPROBANTE).getValue()).trim() === ''){ sh.getRange(1, COL_COMPROBANTE).setValue(ENC_COMPROBANTE).setFontWeight('bold'); }
+
+    if(d.tipo === 'Acompañante') return out_(inscribirAcomp_(sh, d, raw.modoPrueba));
 
     // Una sola inscripción por socio: mismo nombre y apellido ya cargado como Socio.
     // En modo prueba (raw.modoPrueba) no se revisa.
@@ -98,29 +170,24 @@ function doPost(e){
 
     // Comprobante a Drive: carpeta principal > subcarpeta "Comprobantes" (solo si paga por transferencia)
     var sede = d.formaPago === 'Sede';
-    var link = '-';
-    if(!sede){
-      var principal = DriveApp.getFolderById(CARPETA_ID);
-      var sub = principal.getFoldersByName(SUBCARPETA);
-      var carpeta = sub.hasNext() ? sub.next() : principal.createFolder(SUBCARPETA);
-      var blob = Utilities.newBlob(Utilities.base64Decode(d.comprobante.split(',')[1]), 'image/jpeg', 'Comprobante - ' + d.nombre.replace(/[\\\/:*?"<>|]/g,'') + '.jpg');
-      link = carpeta.createFile(blob).getUrl();
-    }
-
-    var fecha = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm');
+    var link = sede ? '-' : guardarComprobante_(d);
+    var fecha = ahora_();
     // Montos en pesos. Si paga en la sede todavía no se pagó nada (Monto pagado 0 y la Deuda es el total).
     // Estado "Revisar": lo confirma el secretario.
     var forma = sede ? 'Pago en la sede' : 'Transferencia';
     var pS = PLANES[d.plan], paS = sede ? 0 : pS.hoy;
-    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), horaEntrada_(d.plan), fecha, link, d.plan, paS, pS.total - paS, forma]];
+    var rows = [[safe_(d.nombre), 'Socio', '-', '-', "'" + d.grupo, 'Revisar', safe_(d.comida), horaEntrada_(d.plan), fecha, d.plan, paS, pS.total - paS, forma]];
+    var links = [[link]];
     d.acompanantes.forEach(function(g){
       var pG = PLANES[g.plan], paG = sede ? 0 : pG.hoy;
-      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), horaEntrada_(g.plan), fecha, '-', g.plan, paG, pG.total - paG, forma]);
+      rows.push([safe_(g.nombre), 'Acompañante', "'" + g.whatsapp, safe_(d.nombre), '-', 'Revisar', safe_(g.comida), horaEntrada_(g.plan), fecha, g.plan, paG, pG.total - paG, forma]);
+      links.push(['-']);
     });
     var primera = sh.getLastRow() + 1;
-    sh.getRange(primera, 1, rows.length, COLUMNAS.length).setValues(rows);
-    // Monto pagado y Deuda (columnas L y M) con signo pesos, solo en las filas nuevas
-    sh.getRange(primera, 12, rows.length, 2).setNumberFormat('"$"#,##0');
+    sh.getRange(primera, 1, rows.length, COLUMNAS.length).setValues(rows); // A a M
+    sh.getRange(primera, COL_COMPROBANTE, rows.length, 1).setValues(links); // Q: comprobante (las columnas N a P no se tocan)
+    // Monto pagado y Deuda (columnas K y L) con signo pesos, solo en las filas nuevas
+    sh.getRange(primera, 11, rows.length, 2).setNumberFormat('"$"#,##0');
     return out_({ok:true});
   }catch(err){
     console.error(err);

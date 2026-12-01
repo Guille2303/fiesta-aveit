@@ -85,15 +85,37 @@
 
     <form id="f" novalidate autocomplete="on">
       <div class="hp" aria-hidden="true"><label for="web">No completar</label><input type="text" id="web" name="web" tabindex="-1" autocomplete="off"></div>
+
+      <fieldset class="field" data-f="tipo">
+        <legend class="req">¿Quién se inscribe?</legend>
+        <div class="choices two">
+          <label><input type="radio" name="tipo" value="Socio"><span class="mark"></span><span>Soy socio/a de AVEIT</span></label>
+          <label><input type="radio" name="tipo" value="Acompañante"><span class="mark"></span><span>Voy como acompañante<small>de un socio que ya se anotó</small></span></label>
+        </div>
+        <p class="err" aria-live="polite"></p>
+      </fieldset>
+
+      <div id="resto" hidden>
+      <div class="field solo-acomp" data-f="socio">
+        <label for="socio" class="req">¿A quién acompañás?</label>
+        <p class="hint">Nombre y apellido del socio, tal como se anotó. Tiene que estar inscripto.</p>
+        <input type="text" id="socio" name="socio" maxlength="80" autocomplete="off" placeholder="Nombre y apellido del socio">
+        <p class="err" aria-live="polite"></p>
+      </div>
       <div class="row2">
         <div class="field" data-f="nombre">
           <label for="nombre" class="req">Nombre y apellido</label>
           <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="80" placeholder="Ej: Juanma Actis">
           <p class="err" aria-live="polite"></p>
         </div>
-        <div class="field" data-f="grupo">
+        <div class="field solo-socio" data-f="grupo">
           <label for="grupo" class="req">Grupo viajero</label>
           <input type="text" id="grupo" name="grupo" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Ej: 67">
+          <p class="err" aria-live="polite"></p>
+        </div>
+        <div class="field solo-acomp" data-f="whatsapp">
+          <label for="whatsapp" class="req">Tu WhatsApp</label>
+          <input type="tel" id="whatsapp" name="whatsapp" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="351 123 4567">
           <p class="err" aria-live="polite"></p>
         </div>
       </div>
@@ -127,7 +149,7 @@
         <p class="err" aria-live="polite"></p>
       </div>
 
-      <fieldset class="field" data-f="acomp">
+      <fieldset class="field solo-socio" data-f="acomp">
         <legend class="req">¿Venís con acompañante?</legend>
         <p class="hint">Podés venir con un acompañante. Si todavía no lo sabés, lo definimos más adelante.</p>
         <div class="choices">
@@ -181,6 +203,7 @@
 
       <button type="submit" class="submit" id="send">Confirmar inscripción</button>
       <p class="status warn" id="sendError" role="alert" hidden>No pudimos enviar tu inscripción. Revisá tu conexión y probá de nuevo. Si sigue fallando, avisanos por WhatsApp.</p>
+      </div>
     </form>
 
     </div>

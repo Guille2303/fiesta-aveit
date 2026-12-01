@@ -23,6 +23,13 @@ El Excel se baja desde la hoja: Archivo > Descargar > Microsoft Excel.
 - Poner `MODO_PRUEBA = false` en `js/app.js`. Con `true` se puede enviar varias veces.
 - Borrar las filas y los comprobantes de prueba.
 
+## Acompañantes
+- El socio puede anotar a su acompañante al inscribirse, o el acompañante se anota solo eligiendo "Voy como acompañante" (también desde `index.html#acompanante`).
+- El script busca al socio entre los inscriptos (sin tildes ni mayúsculas; con dos o más palabras acepta nombres incompletos) y rechaza si no lo encuentra o si ya tiene acompañante.
+
+## Planilla
+- El script completa las columnas A a M y el comprobante en la Q. Las demás columnas las completa tesorería.
+
 ## Límites conocidos
 - La restricción de una sola inscripción compara nombre y apellido y recuerda al navegador; no hay cuentas de usuario.
 - El estado del pago queda en "Revisar": hay que mirar cada comprobante.

@@ -15,7 +15,8 @@
     $('#g-eyebrow').textContent = 'Ya estabas anotado/a';
     $('#g-t1').textContent = 'Tu lugar ya está';
     $('#g-t2').textContent = 'reservado';
-    $('#g-sub').textContent = 'El formulario se puede enviar una sola vez por socio. Si algo cambió, avisanos por WhatsApp.';
+    $('#g-sub').textContent = 'El formulario se puede enviar una sola vez por persona. Si querés sumar a tu acompañante, se puede anotar con el botón de abajo. Para otro cambio, avisanos por WhatsApp.';
+    $('#link-acomp').hidden = false;
     $('#g-titulo').style.whiteSpace = 'normal';
     var cv = $('#confetti'); if(cv) cv.remove();          // sin festejo: ya lo vivió
   } else {
@@ -86,11 +87,15 @@
 
   // Resumen
   if(d){
-    var filas = [['Nombre', d.nombre], ['Grupo viajero', d.grupo], ['Horario de entrada', d.plan === 'Desde las 00:00' ? '00h' : '21h'], ['Alimentación', d.comida]];
-    if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
+    var esAcomp = d.tipo === 'Acompañante';
+    var filas = [['Nombre', d.nombre], esAcomp ? ['Acompañás a', d.socio] : ['Grupo viajero', d.grupo], ['Horario de entrada', d.plan === 'Desde las 00:00' ? '00h' : '21h'], ['Alimentación', d.comida]];
+    if(esAcomp){
+      // el acompañante se anotó solo: no hay más datos de acompañantes
+    } else if(d.acompanante === 'Sí' && d.acompanantes && d.acompanantes.length){
       filas.push(['Acompañantes', d.acompanantes.map(function(g){ return g.nombre + ' (' + g.comida + (g.plan ? ', ' + g.plan : '') + ')'; }).join(', ')]);
     } else {
       filas.push(['Acompañante', d.acompanante === 'No' ? 'No' : 'Lo confirma más adelante']);
+      if(d.acompanante === 'Más adelante') $('#link-acomp').hidden = false;
     }
     var HOY = { 'Pago único': 60000, 'Desde las 00:00': 35000, '3 cuotas': 20000, '2 cuotas': 30000 };
     var plata = function(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };

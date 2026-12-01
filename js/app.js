@@ -68,6 +68,23 @@
     if(inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
   }
 
+  // ¿Quién se inscribe? Socio (con su acompañante opcional) o acompañante que se anota solo
+  function esAcomp(){ return val('tipo') === 'Acompañante'; }
+  function aplicarTipo(){
+    var t = val('tipo'), ac = t === 'Acompañante';
+    $('#resto').hidden = !t;
+    $$('.solo-socio').forEach(function(el){ el.hidden = ac; });
+    $$('.solo-acomp').forEach(function(el){ el.hidden = !ac; });
+    $('#guestsWrap').hidden = ac || val('acomp') !== 'Sí';
+    $('#t-form').textContent = ac ? 'Sumate como acompañante' : 'Reservá tu lugar';
+    resumenPago();
+  }
+  $$('input[name="tipo"]').forEach(function(i){
+    i.addEventListener('change', function(){ setErr('tipo',''); aplicarTipo(); });
+  });
+
+  $('#whatsapp').addEventListener('input', function(){ setErr('whatsapp',''); });
+  $('#socio').addEventListener('input', function(){ setErr('socio',''); });
   $('#grupo').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0,2); });
   $$('input[name="comida"]').forEach(function(i){
     i.addEventListener('change', function(){ $('#comidaOtraWrap').hidden = val('comida') !== 'Otra'; });
@@ -156,7 +173,7 @@
     var ul = $('#payLista'), total = 0, items = [];
     var ps = $('#plan').value;
     if(ps) items.push(['Vos · ' + ps, PLANES[ps].hoy, PLANES[ps].total, PLANES[ps].resto, PLANES[ps].nota]);
-    if(val('acomp') === 'Sí'){
+    if(!esAcomp() && val('acomp') === 'Sí'){
       guests.forEach(function(g, i){
         // Apenas elige las cuotas ya figura (con "Acompañante N"); cuando carga el nombre, se reemplaza por ese nombre
         if(g.plan) items.push([(g.nombre.trim() || 'Acompañante') + ' · ' + g.plan, PLANES[g.plan].hoy, PLANES[g.plan].total, PLANES[g.plan].resto, PLANES[g.plan].nota]);
@@ -197,14 +214,18 @@
 
   function validate(){
     var first = null, bad = function(key, msg){ setErr(key, msg); if(!first) first = $('[data-f="'+key+'"]'); };
-    ['nombre','grupo','comida','comidaOtra','acomp','plan','forma','comp'].forEach(function(k){ setErr(k,''); });
+    ['tipo','socio','nombre','grupo','whatsapp','comida','comidaOtra','acomp','plan','forma','comp'].forEach(function(k){ setErr(k,''); });
+    if(!val('tipo')){ bad('tipo','Elegí una opción.'); first.scrollIntoView({behavior:'smooth', block:'center'}); return false; }
+    var ac = esAcomp();
+    if(ac && $('#socio').value.trim().length < 2) bad('socio','Escribí el nombre del socio al que acompañás.');
     if(!$('#nombre').value.trim()) bad('nombre','Escribí tu nombre y apellido.');
-    if(!/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
+    if(!ac && !/^\d{1,2}$/.test($('#grupo').value)) bad('grupo','Escribí tu número de grupo (hasta 2 dígitos).');
+    if(ac && $('#whatsapp').value.replace(/\D/g,'').length < 8) bad('whatsapp','Escribí un WhatsApp válido.');
     if(!val('comida')) bad('comida','Elegí una opción.');
     if(val('comida') === 'Otra' && !$('#comidaOtra').value.trim()) bad('comidaOtra','Contanos cuál es tu restricción.');
-    if(!val('acomp')) bad('acomp','Elegí una opción.');
+    if(!ac && !val('acomp')) bad('acomp','Elegí una opción.');
     if(!$('#plan').value) bad('plan','Elegí en cuántas cuotas vas a pagar.');
-    if(val('acomp') === 'Sí'){
+    if(!ac && val('acomp') === 'Sí'){
       $$('.guest').forEach(function(d, idx){
         var g = guests[idx];
         $$('[data-g]', d).forEach(function(w){ w.classList.remove('invalid'); $('.err', w).textContent=''; });
@@ -224,8 +245,21 @@
 
   function foodOf(c, otra){ return c === 'Otra' ? 'Otra: ' + otra.trim() : c; }
   function collect(){
+    if(esAcomp()){
+      return {
+        tipo: 'Acompañante',
+        nombre: $('#nombre').value.trim(),
+        whatsapp: $('#whatsapp').value.trim(),
+        socio: $('#socio').value.trim(),
+        entrada: $('#plan').value === 'Desde las 00:00' ? 'Desde las 00:00' : 'Desde el inicio',
+        comida: foodOf(val('comida'), $('#comidaOtra').value),
+        plan: $('#plan').value,
+        formaPago: $('#forma').value
+      };
+    }
     var ac = val('acomp');
     return {
+      tipo: 'Socio',
       nombre: $('#nombre').value.trim(),
       grupo: $('#grupo').value,
       entrada: $('#plan').value === 'Desde las 00:00' ? 'Desde las 00:00' : 'Desde el inicio', // 21:00 salvo el plan que entra después de las 00
@@ -269,10 +303,22 @@
       result = await send(Object.assign({}, data, { comprobante: data.formaPago === 'Sede' ? '' : compData, modoPrueba: MODO_PRUEBA, web: $('#web').value }));
     }catch(err){ result = null; }
     if(result && result.duplicate){ remember(); irAYa(); return; }
-    if(result && result.ok){ remember(); irAGracias(data); return; }
+    if(result && result.ok){ if(result.socio) data.socio = result.socio; remember(); irAGracias(data); return; }
     sending = false; btn.disabled = false; btn.textContent = 'Confirmar inscripción';
+    if(result && (result.error === 'socio' || result.error === 'cupo')){
+      setErr('socio', result.error === 'socio'
+        ? 'No encontramos a ese socio entre los inscriptos. Revisá que esté escrito como se anotó (nombre y apellido) o pedile que se inscriba primero.'
+        : 'Ese socio ya tiene un acompañante anotado. Si es un error, avisanos por WhatsApp.');
+      $('[data-f="socio"]').scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
     var msg = $('#sendError'); msg.hidden = false; msg.scrollIntoView({behavior:'smooth', block:'center'});
   });
 
-  try{ if(!MODO_PRUEBA && localStorage.getItem(KEY)){ irAYa(); } }catch(e){}
+  if(location.hash === '#acompanante'){
+    var r = $('input[name="tipo"][value="Acompañante"]'); if(r){ r.checked = true; }
+  } else {
+    try{ if(!MODO_PRUEBA && localStorage.getItem(KEY)){ irAYa(); return; } }catch(e){}
+  }
+  aplicarTipo();
 })();
