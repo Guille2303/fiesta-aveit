@@ -37,7 +37,7 @@
   // Total de la entrada y lo que se paga hoy (primera cuota). El servidor recalcula con la misma tabla.
   var PLANES = {
     'Pago único': { total: 60000, hoy: 60000, resto: [], nota: 'Pago único hasta el 03/12' },
-    'Desde las 00:00': { total: 35000, hoy: 35000, resto: [], nota: 'Pago único hasta el 02/12' }, // entra después de las 00
+    'Desde las 00:00': { total: 35000, hoy: 35000, resto: [], nota: 'Pago único hasta el 03/12' }, // entra después de las 00
     '3 cuotas': { total: 60000, hoy: 20000, resto: [[20000, '30/11'], [20000, '03/12']] },
     '2 cuotas': { total: 60000, hoy: 30000, resto: [[30000, '03/12']] } // la 1ª cuota de este plan equivale a la 2ª fecha límite y la 2ª a la 3ª
   };
@@ -188,6 +188,7 @@
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
       a.textContent = it[0]; b.textContent = plata(it[1]);
       var rest = it[3], nota = it[4];
+      if($('#forma').value === 'Sede') nota = 'Lo abonás el día de la fiesta, en la sede'; // sin fecha límite
       if(nota && !(rest && rest.length)){ sm.textContent = nota; a.appendChild(sm); }
       if(rest && rest.length){
         sm.textContent = (rest.length === 1 ? 'Queda 1 cuota: ' : 'Quedan ' + rest.length + ' cuotas: ') +
@@ -203,9 +204,10 @@
   function aplicarForma(){
     var sede = $('#forma').value === 'Sede';
     $('#payTitulo').textContent = sede ? 'Resumen de lo que pagás en la sede' : 'Resumen de lo que transferís hoy';
-    $('#payHint').textContent = sede ? 'Pagás en la sede, así que no hace falta transferir ni subir comprobante. Esto vale también para tu acompañante.' : 'Hacé una sola transferencia por el total y subí el comprobante abajo.';
+    $('#payHint').textContent = sede ? 'Lo abonás el día de la fiesta, en la sede: no hace falta transferir ni subir comprobante. Esto vale también para tu acompañante.' : 'Hacé una sola transferencia por el total y subí el comprobante abajo.';
     $('#payAliasBox').hidden = sede; $('#copyMsg').hidden = sede;
     $('[data-f="comp"]').hidden = sede;
+    resumenPago();
   }
   $('#forma').addEventListener('change', function(){ setErr('forma',''); aplicarForma(); });
   aplicarForma();
