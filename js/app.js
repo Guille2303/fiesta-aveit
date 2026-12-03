@@ -188,7 +188,6 @@
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
       a.textContent = it[0]; b.textContent = plata(it[1]);
       var rest = it[3], nota = it[4];
-      if($('#forma').value === 'Sede') nota = 'Lo abonás el día de la fiesta, en la sede'; // sin fecha límite
       if(nota && !(rest && rest.length)){ sm.textContent = nota; a.appendChild(sm); }
       if(rest && rest.length){
         sm.textContent = (rest.length === 1 ? 'Queda 1 cuota: ' : 'Quedan ' + rest.length + ' cuotas: ') +
@@ -204,7 +203,7 @@
   function aplicarForma(){
     var sede = $('#forma').value === 'Sede';
     $('#payTitulo').textContent = sede ? 'Resumen de lo que pagás en la sede' : 'Resumen de lo que transferís hoy';
-    $('#payHint').textContent = sede ? 'Lo abonás el día de la fiesta, en la sede: no hace falta transferir ni subir comprobante. Esto vale también para tu acompañante.' : 'Hacé una sola transferencia por el total y subí el comprobante abajo.';
+    $('#payHint').textContent = sede ? 'Pagás en la sede, así que no hace falta transferir ni subir comprobante. Esto vale también para tu acompañante.' : 'Hacé una sola transferencia por el total y subí el comprobante abajo.';
     $('#payAliasBox').hidden = sede; $('#copyMsg').hidden = sede;
     $('[data-f="comp"]').hidden = sede;
     resumenPago();

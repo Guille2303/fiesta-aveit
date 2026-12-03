@@ -107,7 +107,7 @@
         filas.push(['Forma de pago', 'Pago en la sede']);
         filas.push(['A pagar en la sede', plata(pagado)]);
         var paso = $('#paso-pago');
-        if(paso){ paso.textContent = ''; var b = document.createElement('b'); b.textContent = 'Lo abonás el día de la fiesta, en la sede.'; paso.appendChild(b); paso.appendChild(document.createTextNode(' Cualquier cosa te escribimos por WhatsApp.')); }
+        if(paso){ paso.textContent = ''; var b = document.createElement('b'); b.textContent = 'Pagás en la sede.'; paso.appendChild(b); paso.appendChild(document.createTextNode(' Cualquier cosa te escribimos por WhatsApp.')); }
       } else {
         filas.push(['Transferido hoy', plata(pagado) + ' · comprobante cargado']);
       }
